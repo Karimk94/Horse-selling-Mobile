@@ -252,19 +252,6 @@ export default function HomeScreen({ navigation, route }) {
     }, 100);
   };
 
-  const handleHeaderBrokerHotline = () => {
-    const query = searchQuery ? `"${searchQuery}"` : '';
-    const text = isRTL
-      ? `مرحباً ستيد ماركت، أود استشارة وسيط خيل معتمد بخصوص ${query || 'شراء، بيع أو فحص خيل في سوق الخليج'}.`
-      : `Hello SteedMarket Equine Broker, I would like certified consultation regarding horse acquisition & vetting ${query ? `matching ${query}` : ''}.`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const toggleFavorite = async (horse) => {
     if (!isAuthenticated) {
@@ -686,23 +673,6 @@ export default function HomeScreen({ navigation, route }) {
         </View>
       )}
 
-      {/* VIP Veterinary Escrow & Title Guarantee Ribbon */}
-      <TouchableOpacity
-        testID="horse-escrow-banner"
-        style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-        onPress={handleHeaderBrokerHotline}
-        activeOpacity={0.88}
-      >
-        <View style={styles.escrowBannerPulse} />
-        <Ionicons name="shield-checkmark" size={14} color="#D4AF37" />
-        <Text style={[styles.escrowBannerText, isRTL && styles.textRTL]}>
-          {isRTL
-            ? 'جميع صفقات الخيل مؤمنة بحساب الضمان المالي المعتمد والفحص البيطري الرسمي'
-            : 'Certified Equine Escrow & Official Vet Inspection secured for every transaction'}
-        </Text>
-        <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color="#8C6D23" />
-      </TouchableOpacity>
-
       {/* Results count banner */}
       <View style={[styles.resultsHeaderRow, isRTL && styles.rowRTL]}>
         <Text style={[styles.resultsCount, isRTL && styles.textRTL]} testID="horse-results-count">
@@ -764,16 +734,6 @@ export default function HomeScreen({ navigation, route }) {
 
           <View style={[styles.headerActions, isRTL && styles.rowRTL]}>
             <TouchableOpacity
-              testID="horse-header-hotline-btn"
-              style={styles.headerHotlineBtn}
-              onPress={handleHeaderBrokerHotline}
-              activeOpacity={0.8}
-              accessibilityLabel="Equine Broker WhatsApp Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
               testID="horse-header-filter-btn"
               style={[styles.headerActionBtn, activeFilterCount > 0 && styles.headerActionBtnActive]}
               onPress={() => setShowFilters(true)}
@@ -788,15 +748,6 @@ export default function HomeScreen({ navigation, route }) {
                   <Text style={styles.headerFilterBadgeText}>{activeFilterCount}</Text>
                 </View>
               )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="horse-list-create-button"
-              style={[styles.headerCreateBtn, isRTL && styles.rowRTL]}
-              onPress={() => navigation.navigate('CreateListing')}
-            >
-              <Ionicons name="add" size={18} color={COLORS.white} />
-              <Text style={styles.headerCreateBtnText}>{t('sell') || (isRTL ? 'إعلان جديد' : 'List')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -902,21 +853,6 @@ export default function HomeScreen({ navigation, route }) {
                   </TouchableOpacity>
                 </View>
               )}
-
-              {/* 1-Tap VIP Concierge Broker Sourcing */}
-              <TouchableOpacity
-                testID="horse-empty-concierge-btn"
-                style={[styles.emptyConciergeBtn, isRTL && styles.rowRTL]}
-                onPress={handleHeaderBrokerHotline}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-                <Text style={styles.emptyConciergeBtnText}>
-                  {isRTL
-                    ? 'طلب وساطة مخصصة للبحث عن خيل عبر واتساب'
-                    : 'Request Bespoke Horse Sourcing via WhatsApp'}
-                </Text>
-              </TouchableOpacity>
 
               {hasActiveDiscoveryConstraints ? (
                 <TouchableOpacity

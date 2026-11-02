@@ -62,10 +62,10 @@ describe('EquipmentListScreen', () => {
     expect(navigate).toHaveBeenCalledWith('EquipmentDetailScreen', { equipmentId: 'eq-1' });
   });
 
-  it('navigates back and handles create header and FAB buttons', async () => {
+  it('navigates back', async () => {
     const navigate = jest.fn();
     const goBack = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <EquipmentListScreen navigation={{ navigate, goBack }} route={{ params: { language: 'en' } }} />
     );
 
@@ -76,7 +76,8 @@ describe('EquipmentListScreen', () => {
     fireEvent.press(getByTestId('equipment-back-button'));
     expect(goBack).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(getByTestId('equipment-header-create-button'));
+    expect(queryByTestId('equipment-header-create-button')).toBeNull();
+    fireEvent.press(getByTestId('equipment-fab-create-btn'));
     expect(navigate).toHaveBeenCalledWith('CreateEquipmentScreen');
   });
 
@@ -186,63 +187,11 @@ describe('EquipmentListScreen', () => {
     expect(apiService.getEquipmentList).toHaveBeenCalled();
   });
 
-  it('handles VIP Tack Concierge WhatsApp inquiry in empty state', async () => {
-    apiService.getEquipmentList.mockResolvedValue({
-      data: { total: 0, items: [] },
-    });
 
-    const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <EquipmentListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('equipment-empty-concierge-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('equipment-empty-concierge-btn'));
-
-    await waitFor(() => {
-      expect(canOpenSpy).toHaveBeenCalled();
-      expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('whatsapp://send?text='));
-    });
-
-    canOpenSpy.mockRestore();
-    openSpy.mockRestore();
+  it('renders VIP accreditation badge in header', async () => {
+    const { getByTestId, queryByTestId } = render(<EquipmentListScreen navigation={{ navigate: jest.fn(), goBack: jest.fn() }} route={{ params: {} }} />);
+    expect(getByTestId('equipment-vip-badge')).toBeTruthy();
+    expect(queryByTestId('equipment-header-hotline-btn')).toBeNull();
   });
 
-  it('renders VIP accreditation badge and triggers tack hotline from header', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <EquipmentListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('equipment-vip-badge')).toBeTruthy();
-      expect(getByTestId('equipment-header-hotline-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('equipment-header-hotline-btn'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
-
-  it('renders VIP escrow guarantee ribbon and triggers consultation on tap', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <EquipmentListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('equipment-escrow-banner')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('equipment-escrow-banner'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
 });

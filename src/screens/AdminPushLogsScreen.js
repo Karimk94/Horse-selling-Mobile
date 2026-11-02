@@ -39,31 +39,6 @@ export default function AdminPushLogsScreen({ navigation }) {
   const [statusFilter, setStatusFilter] = useState(null);
   const [eventType, setEventType] = useState('');
 
-  const handlePushHotline = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود التواصل مع فريق هندسة الإشعارات لمراجعة بوابة الإرسال وسجلات التسليم.'
-      : 'Hello SteedMarket Push Notification Operations, I need assistance reviewing push delivery logs or gateway status.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleSystemsEngineerConsultation = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود استشارة مهندس النظم بخصوص رموز الإشعارات غير الفعالة وأخطاء التسليم.'
-      : 'Hello SteedMarket Systems Engineer, I need consultation regarding push token pruning and delivery gateway reliability.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -166,16 +141,7 @@ export default function AdminPushLogsScreen({ navigation }) {
             <Text style={styles.refreshText}>{t('adminRefresh')}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            testID="admin-push-header-hotline-btn"
-            style={styles.headerHotlineBtn}
-            onPress={handlePushHotline}
-            activeOpacity={0.8}
-            accessibilityLabel="Push Operations WhatsApp Hotline"
-          >
-            <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-          </TouchableOpacity>
-        </View>
+          </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -230,19 +196,6 @@ export default function AdminPushLogsScreen({ navigation }) {
               </Text>
             </View>
           </View>
-
-          {/* 1-Tap WhatsApp Lead Systems Engineer consultation button */}
-          <TouchableOpacity
-            testID="admin-push-engineer-consult-btn"
-            style={[styles.pushConsultBtn, isRTL && styles.rowRTL]}
-            onPress={handleSystemsEngineerConsultation}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-            <Text style={styles.pushConsultBtnText}>
-              {isRTL ? 'استشارة مهندس النظم وبوابات الإرسال' : 'Consult Systems & Gateway Engineer'}
-            </Text>
-          </TouchableOpacity>
         </View>
 
         {/* KPI Telemetry Summary Row */}

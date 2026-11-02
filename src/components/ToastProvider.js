@@ -105,22 +105,6 @@ export default function ToastProvider({ children }) {
     };
   }, []);
 
-  const handleConcierge = (msg, customText) => {
-    const isArabic = /[\u0600-\u06FF]/.test(msg || '');
-    const text =
-      customText ||
-      (isArabic
-        ? `مرحباً ستيد ماركت، أود الاستفسار من الوسيط أو الدعم بخصوص: "${msg}"`
-        : `Hello SteedMarket Concierge, I need assistance regarding: "${msg}"`);
-    try {
-      const res = Linking.openURL(
-        `https://wa.me/971500000000?text=${encodeURIComponent(text)}`
-      );
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const topInset = Math.max(insets.top + 8, 48);
   const currentTheme = toast ? TOAST_THEMES[toast.type] || TOAST_THEMES.info : TOAST_THEMES.info;
@@ -198,21 +182,6 @@ export default function ToastProvider({ children }) {
                 activeOpacity={0.8}
               >
                 <Text style={styles.actionBtnText}>{toast.action.label}</Text>
-              </TouchableOpacity>
-            )}
-
-            {/* Optional 1-Tap WhatsApp Concierge CTA */}
-            {toast.showConcierge && (
-              <TouchableOpacity
-                testID="toast-concierge-btn"
-                style={[styles.conciergeBtn, isArabicMsg && styles.rowRTL]}
-                onPress={() => handleConcierge(toast.message, toast.conciergeText)}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="logo-whatsapp" size={13} color="#25D366" />
-                <Text style={styles.conciergeBtnText}>
-                  {isArabicMsg ? 'الوسيط' : 'Concierge'}
-                </Text>
               </TouchableOpacity>
             )}
 

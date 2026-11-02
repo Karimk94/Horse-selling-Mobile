@@ -56,40 +56,13 @@ describe('SellerInfoCard', () => {
     expect(Linking.openURL).toHaveBeenCalledWith('mailto:tariq.breeder@steedmarket.ae');
   });
 
-  it('handles call and WhatsApp press when phone number exists', () => {
-    const onCallPress = jest.fn();
-    const onWhatsAppPress = jest.fn();
-
-    const { getByTestId, rerender } = render(
-      <SellerInfoCard
-        seller={mockSeller}
-        onCallPress={onCallPress}
-        onWhatsAppPress={onWhatsAppPress}
-      />
-    );
-
+  it('handles call press when phone number exists', () => {
+    const { getByTestId, queryByTestId } = render(<SellerInfoCard seller={mockSeller} />);
+    expect(getByTestId('seller-call-action')).toBeTruthy();
+    expect(queryByTestId('seller-whatsapp-action')).toBeNull();
     fireEvent.press(getByTestId('seller-call-action'));
-    expect(onCallPress).toHaveBeenCalledTimes(1);
-
-    fireEvent.press(getByTestId('seller-whatsapp-action'));
-    expect(onWhatsAppPress).toHaveBeenCalledTimes(1);
-
-    rerender(<SellerInfoCard seller={mockSeller} itemTitle="Prestige Saddle" />);
-    fireEvent.press(getByTestId('seller-call-action'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('tel:'));
-
-    fireEvent.press(getByTestId('seller-whatsapp-action'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
+    expect(Linking.openURL).toHaveBeenCalledWith('tel:+971501112233');
   });
 
-  it('renders SteedMarket concierge verification button and triggers WhatsApp inquiry', () => {
-    const { getByTestId } = render(
-      <SellerInfoCard seller={mockSeller} itemTitle="Prestige Saddle" />
-    );
-
-    expect(getByTestId('seller-concierge-verify-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('seller-concierge-verify-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
 });
 

@@ -71,29 +71,5 @@ describe('EmptyState', () => {
     expect(getByTestId('empty-state-container')).toBeTruthy();
   });
 
-  it('renders VIP Concierge button when showConcierge is true and triggers WhatsApp URL or custom callback', () => {
-    const onConciergePress = jest.fn();
-    const { getByTestId, rerender } = render(
-      <EmptyState
-        title="Rare Arabian Stallions"
-        showConcierge={true}
-        onConciergePress={onConciergePress}
-      />
-    );
-
-    expect(getByTestId('empty-state-concierge-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('empty-state-concierge-btn'));
-    expect(onConciergePress).toHaveBeenCalledTimes(1);
-
-    // Rerender with default WhatsApp action
-    rerender(
-      <EmptyState
-        title="Rare Arabian Stallions"
-        showConcierge={true}
-      />
-    );
-    fireEvent.press(getByTestId('empty-state-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
 });
 

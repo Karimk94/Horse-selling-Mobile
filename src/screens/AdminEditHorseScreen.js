@@ -84,31 +84,6 @@ export default function AdminEditHorseScreen({ route, navigation }) {
   });
   const toast = useToast();
 
-  const handleHorseRegistrarHotline = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود التواصل مع مسؤول سجل الخيل المعتمد بخصوص تعديل بيانات وسجل خيل.'
-      : 'Hello SteedMarket Equine Registrar, I need assistance regarding horse record moderation or pedigree updates.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleRegistrarConsultation = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود استشارة مسجل السلالات والشهادات البيطرية لتوثيق فحص الخيل.'
-      : 'Hello SteedMarket Registrar, I need consultation regarding equine pedigree verification, microchip checks, or vet certificates.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const update = (key, value) => {
     setForm((p) => ({ ...p, [key]: value }));
@@ -238,16 +213,7 @@ export default function AdminEditHorseScreen({ route, navigation }) {
           </View>
         </View>
 
-        <TouchableOpacity
-          testID="admin-edit-horse-hotline-btn"
-          style={styles.headerHotlineBtn}
-          onPress={handleHorseRegistrarHotline}
-          activeOpacity={0.8}
-          accessibilityLabel="Equine Registrar WhatsApp Hotline"
-        >
-          <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-        </TouchableOpacity>
-      </View>
+        </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Equine Pedigree & Escrow Integrity Shield Card */}
@@ -301,19 +267,6 @@ export default function AdminEditHorseScreen({ route, navigation }) {
               </Text>
             </View>
           </View>
-
-          {/* 1-Tap WhatsApp Registrar consultation button */}
-          <TouchableOpacity
-            testID="admin-horse-registrar-consult-btn"
-            style={[styles.integrityConsultBtn, isRTL && styles.rowRTL]}
-            onPress={handleRegistrarConsultation}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-            <Text style={styles.integrityConsultBtnText}>
-              {isRTL ? 'استشارة مسجل السلالات والشهادات البيطرية' : 'Consult Equine Registrar & Stud Officer'}
-            </Text>
-          </TouchableOpacity>
         </View>
 
         {/* Media Gallery Section */}

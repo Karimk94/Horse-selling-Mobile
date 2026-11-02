@@ -48,7 +48,7 @@ describe('DetailActionBar', () => {
     const bar = getByTestId('detail-action-bar');
     expect(bar).toBeTruthy();
     expect(getByText('حماية ووساطة ستيد ماركت المعتمدة')).toBeTruthy();
-    expect(getByText('الوسيط المعتمد')).toBeTruthy();
+    
   });
 
   it('does not trigger press on inactive buttons', () => {
@@ -67,36 +67,14 @@ describe('DetailActionBar', () => {
     expect(queryByTestId('detail-action-bar')).toBeNull();
   });
 
-  it('renders VIP escrow ribbon by default and triggers WhatsApp concierge on press', () => {
-    const { getByTestId, getByText } = render(
-      <DetailActionBar actions={actions} title="Prestige Arabian Saddle" />
+  it('renders VIP escrow ribbon by default', () => {
+    const { getByTestId, queryByTestId } = render(
+      <DetailActionBar actions={[{ id: 'call', label: 'Call', onPress: jest.fn() }]} />
     );
-
     expect(getByTestId('detail-action-escrow-ribbon')).toBeTruthy();
-    expect(getByText('STEEDMARKET VIP ESCROW & VERIFIED SELLER')).toBeTruthy();
-
-    const conciergeBtn = getByTestId('detail-action-concierge-btn');
-    expect(conciergeBtn).toBeTruthy();
-
-    fireEvent.press(conciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining('wa.me/971500000000')
-    );
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining(encodeURIComponent('Prestige Arabian Saddle'))
-    );
+    expect(queryByTestId('detail-action-concierge-btn')).toBeNull();
   });
 
-  it('invokes custom onConciergePress callback when provided', () => {
-    const onConciergePress = jest.fn();
-    const { getByTestId } = render(
-      <DetailActionBar actions={actions} onConciergePress={onConciergePress} />
-    );
-
-    fireEvent.press(getByTestId('detail-action-concierge-btn'));
-    expect(onConciergePress).toHaveBeenCalledTimes(1);
-    expect(Linking.openURL).not.toHaveBeenCalled();
-  });
 
   it('hides VIP escrow ribbon when showEscrowRibbon is false', () => {
     const { queryByTestId } = render(

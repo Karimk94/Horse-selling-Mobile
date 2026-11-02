@@ -29,7 +29,7 @@ describe('CreateEquipmentScreen', () => {
   });
 
   it('renders listing strength score, tips, and input fields', () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId, queryByTestId } = render(
       <CreateEquipmentScreen navigation={{ goBack: jest.fn() }} route={{ params: {} }} />
     );
 
@@ -37,10 +37,10 @@ describe('CreateEquipmentScreen', () => {
     expect(getByText('sellerTipsTitle')).toBeTruthy();
     expect(getByTestId('create-equipment-vip-badge')).toBeTruthy();
     expect(getByTestId('create-equipment-back-button')).toBeTruthy();
-    expect(getByTestId('create-equipment-header-concierge-btn')).toBeTruthy();
-    expect(getByTestId('seller-tack-specialist-btn')).toBeTruthy();
+    expect(queryByTestId('create-equipment-header-concierge-btn')).toBeNull();
+    expect(queryByTestId('seller-tack-specialist-btn')).toBeNull();
     expect(getByTestId('seller-tack-escrow-shield')).toBeTruthy();
-    expect(getByTestId('create-tack-concierge-btn')).toBeTruthy();
+    expect(queryByTestId('create-tack-concierge-btn')).toBeNull();
   });
 
   it('handles back button navigation', () => {
@@ -53,19 +53,14 @@ describe('CreateEquipmentScreen', () => {
     expect(goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('opens WhatsApp concierge from header button, specialist button, and escrow shield button', () => {
-    const { getByTestId } = render(
+  it('verifies WhatsApp concierge buttons are removed from header, specialist, and escrow shield', () => {
+    const { queryByTestId } = render(
       <CreateEquipmentScreen navigation={{ goBack: jest.fn() }} route={{ params: {} }} />
     );
 
-    fireEvent.press(getByTestId('create-equipment-header-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('seller-tack-specialist-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('create-tack-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledTimes(3);
+    expect(queryByTestId('create-equipment-header-concierge-btn')).toBeNull();
+    expect(queryByTestId('seller-tack-specialist-btn')).toBeNull();
+    expect(queryByTestId('create-tack-concierge-btn')).toBeNull();
   });
 
   it('allows condition selection and submits equipment listing when form is filled', async () => {

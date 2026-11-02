@@ -101,39 +101,6 @@ export default function CreateListingScreen({
   const [breedSearchQuery, setBreedSearchQuery] = useState('');
   const [ageModalVisible, setAgeModalVisible] = useState(false);
 
-  const handleListingConciergeInquiry = () => {
-    const query = isArabic
-      ? 'مرحباً، أود المساعدة في تصوير وتوثيق وفحص خيلي لعرضها في سوق SteedMarket النخبة.'
-      : 'Hello, I would like concierge assistance with horse photography, vetting passport verification, and listing on SteedMarket.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(query)}`;
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handlePhotographerConcierge = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود حجز مصور فوتوغرافي معتمد لتصوير زوايا القوام وفيديو حركة الخيل لعرضها في المنصة.'
-      : 'Hello SteedMarket, I would like to book a certified equine photographer for conformation photos and movement video.';
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleVetProtocolConcierge = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود الاستفسار عن متطلبات الفحص البيطري المعتمد (PPE) وشهادة الجواز والشريحة الإلكترونية لإرفاقها بإعلان الخيل.'
-      : 'Hello SteedMarket, I would like guidance on official pre-purchase vet exam (PPE) requirements, passport certification, and microchip verification for my listing.';
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
   const [heightModalVisible, setHeightModalVisible] = useState(false);
   const [heightInput, setHeightInput] = useState('');
 
@@ -514,15 +481,6 @@ export default function CreateListingScreen({
             </Text>
           </View>
           <View style={[styles.headerActionsWrap, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID="create-listing-header-concierge-btn"
-              style={styles.headerConciergeBtn}
-              onPress={handleListingConciergeInquiry}
-              accessibilityRole="button"
-              accessibilityLabel="WhatsApp Concierge"
-            >
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </TouchableOpacity>
             <View style={[styles.stepCounterBadge, isRTL && styles.stepCounterBadgeRTL]} testID="step-counter-badge">
               <Text style={styles.stepCounterText}>{currentStep} / 4</Text>
             </View>
@@ -619,21 +577,6 @@ export default function CreateListingScreen({
             </View>
 
             {/* 1-Tap Professional Equine Conformation Photography Concierge */}
-            <TouchableOpacity
-              testID="seller-media-concierge-btn"
-              style={[styles.mediaConciergeBtn, isRTL && styles.rowRTL]}
-              onPress={handlePhotographerConcierge}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="camera-reverse-outline" size={18} color="#15803D" />
-              <Text style={[styles.mediaConciergeBtnText, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'حجز مصور فوتوغرافي معتمد لتصوير قوام وحركة الخيل عبر واتساب'
-                  : 'Book Certified Equine Conformation Photographer via WhatsApp'}
-              </Text>
-              <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-            </TouchableOpacity>
-
             {/* Media Uploader Grid */}
             <View style={styles.formCard}>
               <View style={[styles.sectionTitleRow, isRTL && styles.rowRTL]}>
@@ -878,26 +821,6 @@ export default function CreateListingScreen({
         {currentStep === 3 && (
           <View style={styles.stepContainer} testID="step-3-container">
             {/* Equine Health & Trust Shield Card with 1-Tap Vet Consultation */}
-            <TouchableOpacity
-              testID="seller-health-vet-protocol-banner"
-              style={styles.trustBannerCard}
-              onPress={handleVetProtocolConcierge}
-              activeOpacity={0.88}
-            >
-              <View style={[styles.trustBannerHeader, isRTL && styles.rowRTL]}>
-                <Ionicons name="shield-checkmark" size={20} color={COLORS.accentDark} />
-                <Text style={[styles.trustBannerTitle, isRTL && styles.textRTL]}>
-                  {isArabic ? 'درع الثقة البيطرية من SteedMarket' : 'SteedMarket Equine Trust Shield'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#25D366" style={{ marginLeft: isRTL ? undefined : 'auto', marginRight: isRTL ? 'auto' : undefined }} />
-              </View>
-              <Text style={[styles.trustBannerDesc, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'الخيول المرفقة بشهادات فحص بيطري معتمدة وجوازات سفر رسمية تحظى بأولوية الظهور في نتائج البحث وثقة المشترين في الخليج.'
-                  : 'Horses with official veterinary inspection certificates and verified passports receive premier discovery status and highest buyer trust across the GCC.'}
-              </Text>
-            </TouchableOpacity>
-
             <View style={styles.formCard}>
               <View style={[styles.sectionTitleRow, isRTL && styles.rowRTL]}>
                 <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.primary} />
@@ -1274,17 +1197,7 @@ export default function CreateListingScreen({
                 </View>
               </View>
 
-              <TouchableOpacity
-                testID="create-horse-concierge-btn"
-                style={[styles.conciergeConsultBtn, isRTL && styles.rowRTL]}
-                onPress={handleListingConciergeInquiry}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-                <Text style={styles.conciergeConsultBtnText}>
-                  {isArabic ? 'مستشار توثيق ونشر الخيول عبر واتساب' : 'VIP Stud & Listing Concierge on WhatsApp'}
-                </Text>
-              </TouchableOpacity>
+              
             </View>
 
             {/* Final Listing Review Summary Card */}

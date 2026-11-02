@@ -114,19 +114,6 @@ describe('HorseCard', () => {
     expect(onFavorite).toHaveBeenCalledWith(mockHorse);
   });
 
-  it('renders 1-tap WhatsApp quick inquiry button and opens concierge hotline', () => {
-    const { getByTestId } = render(
-      <HorseCard horse={mockHorse} isFavorited={false} />
-    );
-
-    const inquiryBtn = getByTestId('horse-card-quick-inquiry-btn');
-    expect(inquiryBtn).toBeTruthy();
-
-    fireEvent.press(inquiryBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining('https://wa.me/971500000000')
-    );
-  });
 
   it('renders rejection reason when horse status is rejected', () => {
     const rejectedHorse = {
@@ -148,7 +135,7 @@ describe('HorseCard', () => {
     );
 
     expect(getByText('Royal Desert Champion')).toBeTruthy();
-    expect(getByTestId('horse-card-quick-inquiry-btn')).toBeTruthy();
+    
   });
 });
 

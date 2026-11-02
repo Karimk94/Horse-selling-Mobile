@@ -58,31 +58,6 @@ export default function AdminOfferAuditScreen({ navigation, route }) {
   const [hasSearched, setHasSearched] = useState(Boolean(initialOfferId));
   const toast = useToast();
 
-  const handleEscrowAuditHotline = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود الاستفسار من فريق تدقيق الضمان بخصوص سجل تحول العرض المالي.'
-      : 'Hello SteedMarket Escrow Audit Team, I need assistance regarding an offer transition audit trail.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleArbitratorConsultation = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود استشارة المحكّم المصرفي المعتمد لفض نزاع أو مراجعة عرض شراء خيل.'
-      : 'Hello SteedMarket Certified Arbitrator, I need consultation regarding equine offer dispute resolution and escrow verification.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const loadAudit = useCallback(async () => {
     const normalizedOfferId = offerId.trim();
@@ -189,16 +164,7 @@ export default function AdminOfferAuditScreen({ navigation, route }) {
           </View>
         </View>
 
-        <TouchableOpacity
-          testID="admin-audit-header-hotline-btn"
-          style={styles.headerHotlineBtn}
-          onPress={handleEscrowAuditHotline}
-          activeOpacity={0.8}
-          accessibilityLabel="Escrow Audit WhatsApp Hotline"
-        >
-          <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-        </TouchableOpacity>
-      </View>
+        </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* SteedMarket Offer Escrow Custody & Arbitration Charter */}
@@ -252,19 +218,6 @@ export default function AdminOfferAuditScreen({ navigation, route }) {
               </Text>
             </View>
           </View>
-
-          {/* 1-Tap WhatsApp Senior Escrow Arbitrator consultation button */}
-          <TouchableOpacity
-            testID="admin-audit-escrow-consult-btn"
-            style={[styles.auditConsultBtn, isRTL && styles.rowRTL]}
-            onPress={handleArbitratorConsultation}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-            <Text style={styles.auditConsultBtnText}>
-              {isRTL ? 'استشارة المحكّم المصرفي المعتمد' : 'Consult Certified Escrow Arbitrator'}
-            </Text>
-          </TouchableOpacity>
         </View>
 
         {/* Lookup & Filter Studio Card */}

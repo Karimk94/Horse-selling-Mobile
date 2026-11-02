@@ -75,31 +75,6 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
   const pendingListRef = useRef(null);
   const PURGE_KEYWORD = 'PURGE';
 
-  const handleExecutiveHotline = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود التواصل مع إدارة العمليات المركزية لمتابعة حالة المنصة والرقابة.'
-      : 'Hello SteedMarket Operations Lead, I need assistance regarding platform operations & oversight.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleEscrowDirectorInquiry = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود التواصل مع مسؤول الرقابة المصرفية وحسابات الضمان بخصوص تدقيق الصفقات.'
-      : 'Hello SteedMarket Escrow Director, I need to consult regarding escrow audit and transaction dispute resolution.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   useEffect(() => {
     const debounceId = setTimeout(() => {
@@ -775,16 +750,7 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
           </View>
         </View>
 
-        <TouchableOpacity
-          testID="admin-panel-hotline-btn"
-          style={styles.headerHotlineBtn}
-          onPress={handleExecutiveHotline}
-          activeOpacity={0.8}
-          accessibilityLabel="Executive Operations WhatsApp Hotline"
-        >
-          <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-        </TouchableOpacity>
-      </View>
+        </View>
 
       <View style={styles.statsRow}>
         {[
@@ -867,72 +833,6 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
               </Text>
             </View>
             <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color={COLORS.textLight} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Executive Platform Security & Escrow Telemetry Shield */}
-        <View testID="admin-escrow-security-shield" style={styles.escrowShieldCard}>
-          <View style={[styles.escrowShieldHeader, isRTL && styles.rowRTL]}>
-            <View style={styles.escrowShieldIconWrap}>
-              <Ionicons name="shield-checkmark" size={18} color={COLORS.accentDark} />
-            </View>
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <View style={[styles.escrowBadgeRow, isRTL && styles.rowRTL]}>
-                <View style={styles.escrowPulseDot} />
-                <Text style={styles.escrowBadgeText}>
-                  {isRTL ? 'الرقابة المصرفية وتتبع حسابات الضمان' : 'EXECUTIVE ESCROW & PLATFORM SURVEILLANCE'}
-                </Text>
-              </View>
-              <Text style={[styles.escrowShieldTitle, isRTL && styles.textRTL]}>
-                {isRTL ? 'منظومة الحماية المصرفية وتدقيق الصفقات' : 'Certified Equestrian Escrow & Integrity Custody'}
-              </Text>
-              <Text style={[styles.escrowShieldDesc, isRTL && styles.textRTL]}>
-                {isRTL
-                  ? 'متابعة فورية للعروض الملزمة، شروط التحكيم المصرفي، وسياسات الحذف الآمن والاسترداد'
-                  : 'Live monitoring of binding offers, banking escrow arbitration, and soft-delete retention'}
-              </Text>
-            </View>
-          </View>
-
-          {/* 3 Platform Integrity Pillars */}
-          <View style={styles.escrowPillars}>
-            <View style={[styles.escrowPillarItem, isRTL && styles.rowRTL]}>
-              <View style={styles.escrowPillarIcon}>
-                <Ionicons name="document-lock" size={13} color={COLORS.accentDark} />
-              </View>
-              <Text style={[styles.escrowPillarText, isRTL && styles.textRTL]}>
-                {isRTL ? 'مراقبة عروض الصفقات والضمان' : 'Live Escrow & Offer Audit Surveillance'}
-              </Text>
-            </View>
-            <View style={[styles.escrowPillarItem, isRTL && styles.rowRTL]}>
-              <View style={styles.escrowPillarIcon}>
-                <Ionicons name="time" size={13} color={COLORS.accentDark} />
-              </View>
-              <Text style={[styles.escrowPillarText, isRTL && styles.textRTL]}>
-                {isRTL ? 'سجلات الحذف المؤقت والاسترداد (30 يوماً)' : 'Automated 30-Day Retention & Expiry Purge'}
-              </Text>
-            </View>
-            <View style={[styles.escrowPillarItem, isRTL && styles.rowRTL]}>
-              <View style={styles.escrowPillarIcon}>
-                <Ionicons name="call" size={13} color={COLORS.accentDark} />
-              </View>
-              <Text style={[styles.escrowPillarText, isRTL && styles.textRTL]}>
-                {isRTL ? 'خط ساخن مع كبار الوسطاء والمشرفين' : 'Direct Senior Broker & Admin Hotline'}
-              </Text>
-            </View>
-          </View>
-
-          {/* 1-Tap WhatsApp Operations Escrow Director button */}
-          <TouchableOpacity
-            testID="admin-escrow-director-btn"
-            style={[styles.escrowDirectorBtn, isRTL && styles.rowRTL]}
-            onPress={handleEscrowDirectorInquiry}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-            <Text style={styles.escrowDirectorBtnText}>
-              {isRTL ? 'استشارة مدير حسابات الضمان والعمليات' : 'Consult Escrow & Operations Director'}
-            </Text>
           </TouchableOpacity>
         </View>
       </View>

@@ -79,18 +79,13 @@ describe('ServiceListScreen', () => {
     });
   });
 
-  it('navigates to CreateServiceScreen from header create button and FAB', async () => {
+  it('navigates to CreateServiceScreen from FAB', async () => {
     const navigate = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <ServiceListScreen navigation={{ navigate }} route={{ params: { language: 'en' } }} />
     );
 
-    await waitFor(() => {
-      expect(getByTestId('service-header-create-button')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('service-header-create-button'));
-    expect(navigate).toHaveBeenCalledWith('CreateServiceScreen');
+    expect(queryByTestId('service-header-create-button')).toBeNull();
 
     fireEvent.press(getByTestId('service-fab-create-btn'));
     expect(navigate).toHaveBeenCalledWith('CreateServiceScreen');
@@ -172,63 +167,11 @@ describe('ServiceListScreen', () => {
     });
   });
 
-  it('handles VIP Equine Services Concierge WhatsApp inquiry in empty state', async () => {
-    apiService.getServicesList.mockResolvedValue({
-      data: { total: 0, items: [] },
-    });
 
-    const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <ServiceListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('service-empty-concierge-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('service-empty-concierge-btn'));
-
-    await waitFor(() => {
-      expect(canOpenSpy).toHaveBeenCalled();
-      expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('whatsapp://send?text='));
-    });
-
-    canOpenSpy.mockRestore();
-    openSpy.mockRestore();
+  it('renders VIP accreditation badge in header', async () => {
+    const { getByTestId, queryByTestId } = render(<ServiceListScreen navigation={{ navigate: jest.fn(), goBack: jest.fn() }} route={{ params: {} }} />);
+    expect(getByTestId('service-vip-badge')).toBeTruthy();
+    expect(queryByTestId('service-header-hotline-btn')).toBeNull();
   });
 
-  it('renders VIP accreditation badge and triggers service hotline from header', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <ServiceListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('service-vip-badge')).toBeTruthy();
-      expect(getByTestId('service-header-hotline-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('service-header-hotline-btn'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
-
-  it('renders VIP service assurance ribbon and triggers consultation on tap', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <ServiceListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('service-escrow-banner')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('service-escrow-banner'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
 });

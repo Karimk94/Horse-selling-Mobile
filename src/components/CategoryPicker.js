@@ -75,30 +75,6 @@ export default function CategoryPicker({
     setExpandedSlugs((prev) => ({ ...prev, [slug]: !prev[slug] }));
   };
 
-  const handleCatalogHotline = () => {
-    const text = isArabic
-      ? 'مرحباً، أود الاستفسار من فريق كتالوج ستيد ماركت عن تصنيف مناسب لمنتج أو خدمة فروسية.'
-      : 'Hello SteedMarket Catalog Concierge, I need assistance finding the proper category or registering a new equestrian service.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleCustomCategoryRequest = () => {
-    const queryDesc = searchQuery.trim() ? ` "${searchQuery.trim()}"` : '';
-    const text = isArabic
-      ? `مرحباً، أود طلب إضافة تصنيف فروسية جديد${queryDesc} إلى كتالوج ستيد ماركت.`
-      : `Hello SteedMarket Catalog Concierge, I would like to request adding a custom category${queryDesc} to the platform catalog.`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const handleSelect = (category) => {
     if (onSelectCategory) {
@@ -284,15 +260,6 @@ export default function CategoryPicker({
           </View>
           <View style={[styles.headerActions, isArabic && styles.rowRTL]}>
             <TouchableOpacity
-              testID="category-picker-hotline-btn"
-              onPress={handleCatalogHotline}
-              style={styles.headerHotlineBtn}
-              activeOpacity={0.8}
-              accessibilityLabel="Catalog Concierge Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            </TouchableOpacity>
-            <TouchableOpacity
               testID="category-picker-close-btn"
               onPress={onClose}
               style={styles.closeBtn}
@@ -470,18 +437,7 @@ export default function CategoryPicker({
                   </Text>
                 </TouchableOpacity>
               )}
-              <TouchableOpacity
-                testID="category-empty-concierge-btn"
-                style={[styles.emptyConciergeBtn, isArabic && styles.rowRTL]}
-                onPress={handleCustomCategoryRequest}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-                <Text style={styles.emptyConciergeBtnText}>
-                  {isArabic ? 'طلب إضافة تصنيف مخصص عبر الواتساب' : 'Request Custom Category via WhatsApp'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+              </View>
           }
         />
       </SafeAreaView>

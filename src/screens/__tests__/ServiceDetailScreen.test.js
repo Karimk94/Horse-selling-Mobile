@@ -143,8 +143,8 @@ describe('ServiceDetailScreen', () => {
     expect(goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('handles native share sheet and WhatsApp share from service passport', async () => {
-    const { getByTestId } = render(
+  it('handles native share sheet from service passport and verifies WhatsApp share is removed', async () => {
+    const { getByTestId, queryByTestId } = render(
       <ServiceDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { serviceId: 'srv-303' } }}
@@ -153,7 +153,7 @@ describe('ServiceDetailScreen', () => {
 
     await waitFor(() => {
       expect(getByTestId('service-passport-export-sheet-btn')).toBeTruthy();
-      expect(getByTestId('service-passport-share-whatsapp-btn')).toBeTruthy();
+      expect(queryByTestId('service-passport-share-whatsapp-btn')).toBeNull();
     });
 
     fireEvent.press(getByTestId('service-share-button'));
@@ -163,11 +163,6 @@ describe('ServiceDetailScreen', () => {
 
     fireEvent.press(getByTestId('service-passport-export-sheet-btn'));
     expect(Share.share).toHaveBeenCalled();
-
-    fireEvent.press(getByTestId('service-passport-share-whatsapp-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining('whatsapp://send?text=')
-    );
   });
 
   it('handles interactive favorite button toggle', async () => {
@@ -186,7 +181,7 @@ describe('ServiceDetailScreen', () => {
   });
 
   it('renders floating conformation badges, VIP accreditation badge, and emirate location pill', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <ServiceDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { serviceId: 'srv-303' } }}
@@ -197,14 +192,14 @@ describe('ServiceDetailScreen', () => {
       expect(getByTestId('floating-service-emergency-badge')).toBeTruthy();
       expect(getByTestId('floating-service-exp-badge')).toBeTruthy();
       expect(getByTestId('service-detail-vip-badge')).toBeTruthy();
-      expect(getByTestId('service-detail-escrow-banner')).toBeTruthy();
-      expect(getByTestId('service-broker-hotline-btn')).toBeTruthy();
+      expect(queryByTestId('service-detail-escrow-banner')).toBeNull();
+      expect(queryByTestId('service-broker-hotline-btn')).toBeNull();
       expect(getByTestId('service-location-pill')).toBeTruthy();
     });
   });
 
-  it('triggers service coordinator hotline and certified escrow consultation on tap', async () => {
-    const { getByTestId } = render(
+  it('verifies service coordinator hotline and certified escrow consultation banners are removed', async () => {
+    const { queryByTestId } = render(
       <ServiceDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { serviceId: 'srv-303' } }}
@@ -212,19 +207,13 @@ describe('ServiceDetailScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('service-broker-hotline-btn')).toBeTruthy();
-      expect(getByTestId('service-detail-escrow-banner')).toBeTruthy();
+      expect(queryByTestId('service-broker-hotline-btn')).toBeNull();
+      expect(queryByTestId('service-detail-escrow-banner')).toBeNull();
     });
-
-    fireEvent.press(getByTestId('service-broker-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('service-detail-escrow-banner'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
   });
 
-  it('handles smart inquiry assistant chips (availability, area, quote, chat, escrow)', async () => {
-    const { getByTestId } = render(
+  it('verifies smart inquiry assistant chips via WhatsApp are removed', async () => {
+    const { queryByTestId } = render(
       <ServiceDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { serviceId: 'srv-303' } }}
@@ -232,26 +221,11 @@ describe('ServiceDetailScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('inquiry-chip-availability')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-area')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-quote')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-chat')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-escrow')).toBeTruthy();
+      expect(queryByTestId('inquiry-chip-availability')).toBeNull();
+      expect(queryByTestId('inquiry-chip-area')).toBeNull();
+      expect(queryByTestId('inquiry-chip-quote')).toBeNull();
+      expect(queryByTestId('inquiry-chip-chat')).toBeNull();
+      expect(queryByTestId('inquiry-chip-escrow')).toBeNull();
     });
-
-    fireEvent.press(getByTestId('inquiry-chip-availability'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
-
-    fireEvent.press(getByTestId('inquiry-chip-area'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
-
-    fireEvent.press(getByTestId('inquiry-chip-quote'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
-
-    fireEvent.press(getByTestId('inquiry-chip-chat'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
-
-    fireEvent.press(getByTestId('inquiry-chip-escrow'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
   });
 });

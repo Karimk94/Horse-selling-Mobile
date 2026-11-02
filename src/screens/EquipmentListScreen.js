@@ -196,37 +196,6 @@ export default function EquipmentListScreen({ navigation, route }) {
 
   const hasActiveFilters = activeFiltersCount > 0;
 
-  const handleHeaderTackHotline = () => {
-    const query = searchQuery ? `"${searchQuery}"` : '';
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود استشارة أخصائي مستلزمات الخيل بخصوص ${query || 'سروج ومعدات فروسية معتمدة'}.`
-      : `Hello SteedMarket Tack Specialist, I would like expert advice on sourcing certified equestrian equipment ${query ? `matching ${query}` : ''}.`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleWhatsAppConcierge = async () => {
-    const query = searchQuery ? `"${searchQuery}"` : (isArabic ? 'مستلزمات عامة' : 'General equestrian tack');
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أبحث عن مستلزمات خيل ومعدات فروسية بمواصفات معينة: ${query}`
-      : `Hello SteedMarket, I am looking for equestrian equipment/tack with specific criteria: ${query}`;
-    const url = `whatsapp://send?text=${encodeURIComponent(text)}`;
-    try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        await Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      }
-    } catch (e) {
-      console.warn('Cannot open WhatsApp:', e);
-    }
-  };
 
   const renderEquipmentCard = ({ item }) => {
     const mainImage = item.images?.[0]?.image_url || 'https://via.placeholder.com/300x200?text=Equipment';
@@ -331,28 +300,7 @@ export default function EquipmentListScreen({ navigation, route }) {
             </Text>
           </View>
 
-          <View style={[styles.headerActionsGroup, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID="equipment-header-hotline-btn"
-              style={styles.headerHotlineBtn}
-              onPress={handleHeaderTackHotline}
-              activeOpacity={0.8}
-              accessibilityLabel="Tack Specialist WhatsApp Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="equipment-header-create-button"
-              style={[styles.headerCreateBtn, isRTL && styles.rowRTL]}
-              onPress={() => navigation.navigate('CreateEquipmentScreen')}
-            >
-              <Ionicons name="add-circle" size={18} color={COLORS.accent} />
-              <Text style={styles.headerCreateText}>
-                {isArabic ? 'إضافة' : 'Post Tack'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          
         </View>
 
         {/* Search Bar */}
@@ -527,23 +475,6 @@ export default function EquipmentListScreen({ navigation, route }) {
           </TouchableOpacity>
         </View>
 
-        {/* VIP Tack Sourcing Escrow Ribbon */}
-        <TouchableOpacity
-          testID="equipment-escrow-banner"
-          style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-          onPress={handleHeaderTackHotline}
-          activeOpacity={0.88}
-        >
-          <View style={styles.escrowBannerPulse} />
-          <Ionicons name="shield-checkmark" size={14} color="#D4AF37" />
-          <Text style={[styles.escrowBannerText, isRTL && styles.textRTL]}>
-            {isArabic
-              ? 'جميع صفقات السروج والمعدات الثمينة مؤمنة بحساب الضمان المالي المعتمد'
-              : 'High-value saddle & tack transactions secured via Certified Escrow'}
-          </Text>
-          <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color="#8C6D23" />
-        </TouchableOpacity>
-
         {/* Results summary bar & reset */}
         <View style={[styles.resultsSummaryRow, isRTL && styles.rowRTL]}>
           <Text testID="equipment-results-count" style={styles.resultsCountText}>
@@ -653,31 +584,6 @@ export default function EquipmentListScreen({ navigation, route }) {
                 </View>
               </View>
 
-              {/* VIP Tack Concierge Card */}
-              <View style={styles.conciergeCard}>
-                <View style={[styles.conciergeHeader, isRTL && styles.rowRTL]}>
-                  <Ionicons name="sparkles" size={18} color={COLORS.accent} />
-                  <Text style={[styles.conciergeTitle, isRTL && styles.textRTL]}>
-                    {isArabic ? 'خدمة كونسيرج المستلزمات' : 'VIP Tack Concierge'}
-                  </Text>
-                </View>
-                <Text style={[styles.conciergeText, isRTL && styles.textRTL]}>
-                  {isArabic
-                    ? 'تبحث عن سرج معين، لجام مخصص، أو مقاسات خاصة؟ فريق خبراء ستيد ماركت يساعدك في توريده من أفضل الإسطبلات والموردين.'
-                    : 'Looking for a specific saddle, custom bridle, or rare gear? The SteedMarket concierge team can source it directly across Gulf equestrian hubs.'}
-                </Text>
-                <TouchableOpacity
-                  testID="equipment-empty-concierge-btn"
-                  style={styles.conciergeBtn}
-                  onPress={handleWhatsAppConcierge}
-                >
-                  <Ionicons name="logo-whatsapp" size={16} color={COLORS.white} />
-                  <Text style={styles.conciergeBtnText}>
-                    {isArabic ? 'تواصل مع خبير المستلزمات' : 'Inquire with Tack Specialist'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
               {/* Actions */}
               <View style={styles.emptyActionsRow}>
                 {hasActiveFilters && (
@@ -705,6 +611,7 @@ export default function EquipmentListScreen({ navigation, route }) {
 
       {/* Floating Create Equipment Button */}
       <TouchableOpacity
+        testID="equipment-fab-create-btn"
         style={styles.fabButton}
         activeOpacity={0.88}
         onPress={() => navigation.navigate('CreateEquipmentScreen')}

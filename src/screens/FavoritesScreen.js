@@ -105,21 +105,6 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
     }
   };
 
-  const handleShareStableWhatsApp = () => {
-    const text = isArabic
-      ? `مرحباً، تفضل بالاطلاع على خيولي المفضلة في إسطبلي على ستيد ماركت (${favorites.length} خيول مسجلة): https://steedmarket.com/stable`
-      : `Hello, take a look at my curated stable of saved horses on SteedMarket (${favorites.length} horses tracked): https://steedmarket.com/stable`;
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handleConciergeAssistance = () => {
-    const text = isArabic
-      ? 'مرحباً مستشار ستيد ماركت، أبحث عن خيل أو سلالة محددة لإضافتها إلى إسطبلي.'
-      : 'Hello SteedMarket Concierge, I am searching for a specific horse or pedigree for my stable.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    Linking.openURL(url).catch(() => {});
-  };
 
   if (!isAuthenticated) {
     return (
@@ -148,15 +133,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
             </View>
           </View>
 
-          <TouchableOpacity
-            testID="favorites-unauth-header-concierge-btn"
-            style={[styles.headerExploreBtn, styles.headerConciergeBtn]}
-            activeOpacity={0.8}
-            onPress={handleConciergeAssistance}
-          >
-            <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-          </TouchableOpacity>
-        </View>
+          </View>
 
         <ScrollView contentContainerStyle={styles.unauthContent} showsVerticalScrollIndicator={false}>
           <View testID="unauthCard" style={styles.unauthCard}>
@@ -216,17 +193,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
               <Text style={styles.signInBtnText}>{t('signIn')}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              testID="unauth-concierge-btn"
-              style={[styles.conciergeOutlineBtn, isRTL && styles.rowRTL]}
-              activeOpacity={0.82}
-              onPress={handleConciergeAssistance}
-            >
-              <Ionicons name="logo-whatsapp" size={16} color="#10B981" />
-              <Text style={styles.conciergeOutlineBtnText}>
-                {isArabic ? 'استشارة مستشار الخيل عبر واتساب' : 'VIP Equestrian Concierge Inquiries'}
-              </Text>
-            </TouchableOpacity>
+            
           </View>
         </ScrollView>
       </View>
@@ -249,82 +216,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
         <FlatList
           data={favorites}
           keyExtractor={(item) => (item.id || item.horse_id)?.toString()}
-          ListHeaderComponent={
-            favorites.length > 0 ? (
-              <View testID="stable-portfolio-card" style={styles.portfolioCard}>
-                <View style={[styles.portfolioHeaderRow, isRTL && styles.rowRTL]}>
-                  <View style={styles.portfolioIconWrap}>
-                    <Ionicons name="shield-checkmark" size={18} color={COLORS.accent} />
-                  </View>
-                  <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-                    <Text style={[styles.portfolioTitle, isRTL && styles.textRTL]}>
-                      {isArabic ? 'المحفظة الاستثمارية للإسطبل' : 'Private Stable Portfolio'}
-                    </Text>
-                    <Text style={[styles.portfolioSubtitle, isRTL && styles.textRTL]}>
-                      {isArabic
-                        ? `${favorites.length} خيول مسجلة تحت المتابعة المباشرة وتنبيهات الأسعار`
-                        : `${favorites.length} curated horses under active price & vetting surveillance`}
-                    </Text>
-                  </View>
-                </View>
 
-                {/* 3 Stud & Sanctuary Trust Pillars */}
-                <View style={[styles.portfolioPillarsRow, isRTL && styles.rowRTL]}>
-                  <View style={[styles.portfolioPillarBadge, isRTL && styles.rowRTL]}>
-                    <Ionicons name="shield-checkmark" size={11} color={COLORS.accent} />
-                    <Text style={styles.portfolioPillarText}>
-                      {isArabic ? 'تتبع أنساب WAHO المعتمدة' : 'WAHO Pedigree Tracking'}
-                    </Text>
-                  </View>
-                  <View style={[styles.portfolioPillarBadge, isRTL && styles.rowRTL]}>
-                    <Ionicons name="shield-checkmark" size={11} color={COLORS.accent} />
-                    <Text style={styles.portfolioPillarText}>
-                      {isArabic ? 'مراقبة التقييم والأسعار' : 'Live Price Surveillance'}
-                    </Text>
-                  </View>
-                  <View style={[styles.portfolioPillarBadge, isRTL && styles.rowRTL]}>
-                    <Ionicons name="shield-checkmark" size={11} color={COLORS.accent} />
-                    <Text style={styles.portfolioPillarText}>
-                      {isArabic ? 'أولوية الصفقات الخاصة' : 'Priority Off-Market Access'}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={[styles.portfolioActionsRow, isRTL && styles.rowRTL]}>
-                  <TouchableOpacity
-                    testID="stable-share-whatsapp-btn"
-                    style={[styles.portfolioActionBtn, isRTL && styles.rowRTL]}
-                    activeOpacity={0.82}
-                    onPress={handleShareStableWhatsApp}
-                  >
-                    <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-                    <Text style={styles.portfolioActionBtnText}>
-                      {isArabic ? 'مشاركة الإسطبل' : 'Share Stable'}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    testID="stable-portfolio-concierge-btn"
-                    style={[styles.portfolioActionBtn, styles.portfolioConciergeBtn, isRTL && styles.rowRTL]}
-                    activeOpacity={0.82}
-                    onPress={handleConciergeAssistance}
-                  >
-                    <Ionicons name="sparkles" size={13} color={COLORS.accentDark} />
-                    <Text style={styles.portfolioConciergeBtnText}>
-                      {isArabic ? 'استشارة الخبير' : 'Stud Concierge'}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <View style={[styles.portfolioStatusPill, isRTL && styles.rowRTL]}>
-                    <View style={styles.statusDotLive} />
-                    <Text style={styles.statusDotText}>
-                      {isArabic ? 'تنبيهات الأسعار نشطة' : 'Price Alerts Active'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            ) : null
-          }
           renderItem={({ item }) => {
             const horse = item.horse || item;
             return (
@@ -381,17 +273,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
                   <Text style={styles.browseCtaBtnText}>{t('tabBrowse')}</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity
-                  testID="empty-stable-concierge-btn"
-                  style={styles.conciergeEmptyBtn}
-                  activeOpacity={0.85}
-                  onPress={handleConciergeAssistance}
-                >
-                  <Ionicons name="logo-whatsapp" size={16} color="#10B981" />
-                  <Text style={styles.conciergeEmptyBtnText}>
-                    {isArabic ? 'طلب بحث عبر المستشار' : 'Concierge Horse Search'}
-                  </Text>
-                </TouchableOpacity>
+                
               </View>
             </View>
           }
@@ -429,17 +311,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
             <Ionicons name="shield-outline" size={17} color={COLORS.white} />
             <Text style={styles.browseCtaBtnText}>{t('browseEquipment')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            testID="empty-equipment-concierge-btn"
-            style={[styles.emptySecondaryConciergeBtn, isRTL && styles.rowRTL]}
-            activeOpacity={0.85}
-            onPress={handleConciergeAssistance}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#10B981" />
-            <Text style={styles.emptySecondaryConciergeBtnText}>
-              {isArabic ? 'طلب توفير مستلزمات مخصصة' : 'Custom Tack & Gear Request'}
-            </Text>
-          </TouchableOpacity>
+          
         </View>
       );
     }
@@ -464,17 +336,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
             <Ionicons name="shirt-outline" size={17} color={COLORS.white} />
             <Text style={styles.browseCtaBtnText}>{t('browseRiderGear')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            testID="empty-rider-gear-concierge-btn"
-            style={[styles.emptySecondaryConciergeBtn, isRTL && styles.rowRTL]}
-            activeOpacity={0.85}
-            onPress={handleConciergeAssistance}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#10B981" />
-            <Text style={styles.emptySecondaryConciergeBtnText}>
-              {isArabic ? 'طلب أزياء ومعدات مخصصة' : 'Custom Attire Request'}
-            </Text>
-          </TouchableOpacity>
+          
         </View>
       );
     }
@@ -499,17 +361,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
             <Ionicons name="construct-outline" size={17} color={COLORS.white} />
             <Text style={styles.browseCtaBtnText}>{t('browseServices')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            testID="empty-services-concierge-btn"
-            style={[styles.emptySecondaryConciergeBtn, isRTL && styles.rowRTL]}
-            activeOpacity={0.85}
-            onPress={handleConciergeAssistance}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#10B981" />
-            <Text style={styles.emptySecondaryConciergeBtnText}>
-              {isArabic ? 'حجز خدمة أو مدرب خاص' : 'Book Private Equine Service'}
-            </Text>
-          </TouchableOpacity>
+          
         </View>
       );
     }
@@ -564,15 +416,7 @@ export default function FavoritesScreen({ navigation, initialFavorites = null })
             <Ionicons name="grid-outline" size={15} color={COLORS.primary} />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            testID="favorites-header-concierge-btn"
-            style={[styles.headerExploreBtn, styles.headerConciergeBtn]}
-            activeOpacity={0.8}
-            onPress={handleConciergeAssistance}
-          >
-            <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-          </TouchableOpacity>
-        </View>
+          </View>
       </View>
 
       {/* Multi-Category Segmented Tabs */}

@@ -66,17 +66,6 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
   const isArabic = currentLanguage === 'ar';
   const toast = useToast();
 
-  const handleLeadModeratorInquiry = () => {
-    const text = isArabic
-      ? 'مرحباً، أود استشارة مشرف العمليات بخصوص مراجعة إعلان فروسية في المنصة.'
-      : 'Hello SteedMarket Lead Moderator, I need to consult regarding an equestrian listing review.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   useEffect(() => {
     if (route?.params?.initialTab) {
@@ -363,72 +352,7 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
     );
   };
 
-  const renderListHeader = () => (
-    <View testID="moderation-standards-shield" style={styles.shieldCard}>
-      <View style={[styles.shieldHeader, isRTL && styles.rowRTL]}>
-        <View style={styles.shieldIconWrap}>
-          <Ionicons name="shield-checkmark" size={18} color={COLORS.accentDark} />
-        </View>
-        <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-          <View style={[styles.shieldBadgeRow, isRTL && styles.rowRTL]}>
-            <View style={styles.shieldPulseDot} />
-            <Text style={styles.shieldBadgeText}>
-              {isArabic ? 'معايير الجودة والرقابة الخليجية' : 'VIP ACCREDITATION & QUALITY ASSURANCE'}
-            </Text>
-          </View>
-          <Text style={[styles.shieldTitle, isRTL && styles.textRTL]}>
-            {isArabic ? 'ميثاق فحص واعتماد إعلانات الفروسية' : 'Equestrian Listing Quality & Compliance Charter'}
-          </Text>
-          <Text style={[styles.shieldDesc, isRTL && styles.textRTL]}>
-            {isArabic
-              ? 'تدقيق صارم لمواصفات السلع، أسعار السوق العادلة، وشهادات مزودي الخدمات المعتمدين في الإمارات والخليج'
-              : 'Strict verification of equine gear specifications, fair pricing adherence, and certified GCC service credentials'}
-          </Text>
-        </View>
-      </View>
 
-      {/* 3 Quality & Compliance Pillars */}
-      <View style={styles.shieldPillars}>
-        <View style={[styles.shieldPillarItem, isRTL && styles.rowRTL]}>
-          <View style={styles.shieldPillarIcon}>
-            <Ionicons name="ribbon" size={13} color={COLORS.accentDark} />
-          </View>
-          <Text style={[styles.shieldPillarText, isRTL && styles.textRTL]}>
-            {isArabic ? 'التحقق من الرخص والشهادات المعتمدة' : 'Official Accreditation & Licensure Vetting'}
-          </Text>
-        </View>
-        <View style={[styles.shieldPillarItem, isRTL && styles.rowRTL]}>
-          <View style={styles.shieldPillarIcon}>
-            <Ionicons name="camera" size={13} color={COLORS.accentDark} />
-          </View>
-          <Text style={[styles.shieldPillarText, isRTL && styles.textRTL]}>
-            {isArabic ? 'صور واضحة وإثبات ملكية موثق' : 'High-Res Media & Authenticity Proof'}
-          </Text>
-        </View>
-        <View style={[styles.shieldPillarItem, isRTL && styles.rowRTL]}>
-          <View style={styles.shieldPillarIcon}>
-            <Ionicons name="shield" size={13} color={COLORS.accentDark} />
-          </View>
-          <Text style={[styles.shieldPillarText, isRTL && styles.textRTL]}>
-            {isArabic ? 'حماية المشترين ومكافحة التلاعب بالأسعار' : 'Buyer Protection & Anti-Fraud Pricing'}
-          </Text>
-        </View>
-      </View>
-
-      {/* 1-Tap WhatsApp Lead Moderator Escalation button */}
-      <TouchableOpacity
-        testID="moderation-escalation-concierge-btn"
-        style={[styles.shieldConciergeBtn, isRTL && styles.rowRTL]}
-        onPress={handleLeadModeratorInquiry}
-        activeOpacity={0.85}
-      >
-        <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-        <Text style={styles.shieldConciergeBtnText}>
-          {isArabic ? 'تصعيد استفسار أو مخالفة لمشرف العمليات' : 'Escalate to Lead Operations Moderator'}
-        </Text>
-      </TouchableOpacity>
-    </View>
-  );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -454,7 +378,7 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
             <View style={[styles.portalBadge, isRTL && styles.rowRTL]}>
               <View style={styles.portalBadgeDot} />
               <Text style={styles.portalBadgeText}>
-                {isArabic ? 'غرفة مراجعة الجودة والاعتماد' : 'VIP QUALITY & ACCREDITATION AUDIT'}
+                {isArabic ? 'غرفة مراجعة الإعلانات' : 'LISTING MODERATION AUDIT'}
               </Text>
             </View>
             <Text style={[styles.headerTitle, isRTL && styles.textRTL]}>
@@ -466,16 +390,7 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
           </View>
         </View>
 
-        <TouchableOpacity
-          testID="admin-moderation-header-concierge-btn"
-          style={styles.headerConciergeBtn}
-          onPress={handleLeadModeratorInquiry}
-          activeOpacity={0.8}
-          accessibilityLabel="Lead Moderator WhatsApp Hotline"
-        >
-          <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-        </TouchableOpacity>
-      </View>
+        </View>
 
       {/* Tabs Row: Equipment, Rider Gear, Services */}
       <View style={[styles.tabsRow, isRTL && styles.rowRTL]}>
@@ -593,7 +508,6 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
           data={items}
           keyExtractor={(item) => item.id}
           renderItem={renderPendingCard}
-          ListHeaderComponent={renderListHeader}
           contentContainerStyle={styles.listContent}
           refreshControl={
             <RefreshControl

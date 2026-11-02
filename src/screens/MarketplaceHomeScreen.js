@@ -86,8 +86,6 @@ export default function MarketplaceHomeScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Listing creation modal
-  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const loadHomeData = useCallback(async () => {
     try {
@@ -129,42 +127,6 @@ export default function MarketplaceHomeScreen({ navigation }) {
     } else {
       navigation.navigate('HomeMain', { searchQuery: searchQuery.trim() });
     }
-  };
-
-  const handleHeaderConciergeHotline = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود استشارة الوسيط المعتمد بخصوص بيع، شراء أو توثيق خيل ومستلزمات فروسية.'
-      : 'Hello SteedMarket Concierge, I need assistance with buying, selling, or verifying an equine listing on the marketplace.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleConciergeChat = () => {
-    const msg = isArabic
-      ? 'مرحباً، أود المساعدة في البحث عن خيل أو مستلزمات عبر ستيد ماركت.'
-      : 'Hello, I would like concierge assistance finding an equestrian listing on SteedMarket.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(msg)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleEscrowConciergeConsultation = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود الاستفسار عن خدمة الضمان المالي والوساطة المعتمدة (Escrow) لإتمام صفقة فروسية آمنة.'
-      : 'Hello SteedMarket Escrow Desk, I would like to inquire about certified escrow settlement protection for an equestrian transaction.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
   };
 
   const renderHorizontalCard = (item, type) => {
@@ -272,55 +234,18 @@ export default function MarketplaceHomeScreen({ navigation }) {
         <View style={[styles.header, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
           <View style={[styles.headerBrandCol, isRTL && styles.rowRTL]}>
             <View style={[styles.brandIconWrapper, isRTL && { marginRight: 0, marginLeft: 10 }]}>
-              <BrandMark size={28} />
+              <BrandMark size={26} />
             </View>
-            <View style={styles.headerTexts}>
-              <Text style={[styles.brandSubtitle, { textAlign: isRTL ? 'right' : 'left' }]}>
-                {t('marketplaceHeroSubtitle')}
-              </Text>
-              <BrandLogo
-                title={isArabic ? 'الخيل والخدمات' : 'SteedMarket Hub'}
-                iconSize={26}
-                showVipBadge={true}
-                textStyle={[styles.brandTitle, { textAlign: isRTL ? 'right' : 'left' }]}
-                style={styles.brandTitleRow}
-              />
-            </View>
+            <Text
+              style={[styles.brandTitle, { textAlign: isRTL ? 'right' : 'left' }]}
+              numberOfLines={1}
+            >
+              {isArabic ? 'الخيل والخدمات' : 'SteedMarket'}
+            </Text>
           </View>
 
-          <View style={[styles.headerActions, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID="marketplace-header-hotline-btn"
-              style={styles.headerHotlineBtn}
-              onPress={handleHeaderConciergeHotline}
-              activeOpacity={0.8}
-              accessibilityLabel="Marketplace Concierge Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="marketplace-header-offers-btn"
-              style={styles.headerActionBtn}
-              onPress={() => navigation.navigate('OffersScreen')}
-              accessibilityLabel="Offers & Negotiations"
-            >
-              <Ionicons name="chatbubble-ellipses-outline" size={20} color={COLORS.primary} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="marketplace-header-create-btn"
-              style={[styles.headerCreateBtn, isRTL && styles.rowRTL]}
-              onPress={() => setShowCreateModal(true)}
-              accessibilityLabel="Post Listing"
-            >
-              <Ionicons name="add-circle" size={18} color={COLORS.accent} />
-              <Text style={styles.headerCreateText}>
-                {isArabic ? 'إضافة' : 'Post'}
-              </Text>
-            </TouchableOpacity>
-
-            {isAdmin && (
+          {isAdmin && (
+            <View style={[styles.headerActions, isRTL && styles.rowRTL]}>
               <TouchableOpacity
                 testID="marketplace-admin-badge"
                 style={styles.adminBadge}
@@ -330,8 +255,8 @@ export default function MarketplaceHomeScreen({ navigation }) {
                 <Ionicons name="shield-checkmark" size={16} color={COLORS.accentDark} />
                 <Text style={styles.adminBadgeText}>{isArabic ? 'الإدارة' : 'Admin'}</Text>
               </TouchableOpacity>
-            )}
-          </View>
+            </View>
+          )}
         </View>
 
         {/* Global Search Bar */}
@@ -367,7 +292,12 @@ export default function MarketplaceHomeScreen({ navigation }) {
         </View>
 
         {/* Search Domain Scope Selector */}
-        <View style={[styles.scopeBar, isRTL && styles.rowRTL]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.scopeBarScroll}
+          contentContainerStyle={[styles.scopeBarContent, isRTL && styles.rowRTL]}
+        >
           <TouchableOpacity
             testID="marketplace-scope-horses"
             style={[styles.scopeChip, activeModule === 'horses' && styles.activeScopeChip]}
@@ -407,33 +337,7 @@ export default function MarketplaceHomeScreen({ navigation }) {
               {isArabic ? 'دليل الخدمات' : 'Equine Services'}
             </Text>
           </TouchableOpacity>
-        </View>
-
-        {/* VIP Equine Concierge Banner */}
-        <View style={styles.conciergeBanner}>
-          <View style={[styles.conciergeHeader, isRTL && styles.rowRTL]}>
-            <View style={styles.conciergeIconBadge}>
-              <Ionicons name="chatbubbles" size={20} color={COLORS.accent} />
-            </View>
-            <View style={styles.conciergeTexts}>
-              <Text style={[styles.conciergeTitle, isRTL && styles.textRTL]}>
-                {t('conciergeBannerTitle')}
-              </Text>
-              <Text style={[styles.conciergeDesc, isRTL && styles.textRTL]}>
-                {t('conciergeBannerDesc')}
-              </Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            testID="marketplace-concierge-chat-btn"
-            style={[styles.conciergeActionBtn, isRTL && styles.rowRTL]}
-            onPress={handleConciergeChat}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={18} color={COLORS.white} />
-            <Text style={styles.conciergeActionText}>{t('chatWithConcierge')}</Text>
-          </TouchableOpacity>
-        </View>
+        </ScrollView>
 
         {/* Module Navigation Grid */}
         <View style={styles.moduleGrid}>
@@ -584,210 +488,9 @@ export default function MarketplaceHomeScreen({ navigation }) {
                 contentContainerStyle={styles.hListContent}
               />
             )}
-
-            {/* SteedMarket Equine Trust & Assurance Pillars */}
-            <View style={styles.trustSection}>
-              <View style={[styles.trustSectionHeader, isRTL && styles.rowRTL]}>
-                <Ionicons name="shield-checkmark" size={22} color={COLORS.accent} />
-                <Text style={[styles.trustSectionTitle, isRTL && styles.textRTL]}>
-                  {t('marketplaceProtectionTitle')}
-                </Text>
-              </View>
-
-              <View style={styles.trustPillarsGrid}>
-                <View style={[styles.trustPillarItem, isRTL && styles.rowRTL]}>
-                  <View style={styles.trustPillarIconWrap}>
-                    <Ionicons name="ribbon-outline" size={18} color={COLORS.primary} />
-                  </View>
-                  <View style={styles.trustPillarTexts}>
-                    <Text style={[styles.trustPillarTitle, isRTL && styles.textRTL]}>
-                      {t('trustAssuranceNetwork')}
-                    </Text>
-                    <Text style={[styles.trustPillarDesc, isRTL && styles.textRTL]}>
-                      {t('trustAssuranceNetworkDesc')}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={[styles.trustPillarItem, isRTL && styles.rowRTL]}>
-                  <View style={styles.trustPillarIconWrap}>
-                    <Ionicons name="logo-whatsapp" size={18} color="#16a34a" />
-                  </View>
-                  <View style={styles.trustPillarTexts}>
-                    <Text style={[styles.trustPillarTitle, isRTL && styles.textRTL]}>
-                      {t('trustAssuranceDirect')}
-                    </Text>
-                    <Text style={[styles.trustPillarDesc, isRTL && styles.textRTL]}>
-                      {t('trustAssuranceDirectDesc')}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={[styles.trustPillarItem, isRTL && styles.rowRTL]}>
-                  <View style={styles.trustPillarIconWrap}>
-                    <Ionicons name="shield-outline" size={18} color={COLORS.accentDark} />
-                  </View>
-                  <View style={styles.trustPillarTexts}>
-                    <Text style={[styles.trustPillarTitle, isRTL && styles.textRTL]}>
-                      {t('trustAssuranceInspected')}
-                    </Text>
-                    <Text style={[styles.trustPillarDesc, isRTL && styles.textRTL]}>
-                      {t('trustAssuranceInspectedDesc')}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* Certified Escrow Protection CTA */}
-              <TouchableOpacity
-                testID="marketplace-trust-escrow-btn"
-                style={[styles.trustEscrowBtn, isRTL && styles.rowRTL]}
-                onPress={handleEscrowConciergeConsultation}
-                activeOpacity={0.85}
-              >
-                <View style={styles.trustEscrowPulseDot} />
-                <Ionicons name="shield-checkmark" size={16} color="#D4AF37" />
-                <Text style={styles.trustEscrowBtnText}>
-                  {isArabic ? 'طلب استشارة الوساطة والضمان المالي (Escrow)' : 'Inquire for Escrow & Broker Settlement'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-              </TouchableOpacity>
-            </View>
           </>
         )}
       </ScrollView>
-
-      {/* Floating Create Button */}
-      <TouchableOpacity
-        testID="marketplace-create-button"
-        style={styles.fabButton}
-        activeOpacity={0.85}
-        onPress={() => setShowCreateModal(true)}
-      >
-        <Ionicons name="add" size={28} color={COLORS.white} />
-      </TouchableOpacity>
-
-      {/* Create Listing Type Selection Modal */}
-      <Modal visible={showCreateModal} animationType="fade" transparent>
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setShowCreateModal(false)}
-        >
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeaderBrand}>
-              <BrandMark size={36} />
-              <Text style={styles.modalTitle}>
-                {isArabic ? 'اختر قسم الإعلان الجديد' : 'Select Listing Category'}
-              </Text>
-              <Text style={styles.modalSubtitle}>
-                {isArabic ? 'انشر إعلانك في سوق الفروسية الخليجي المعتمد' : 'Publish your listing on the Gulf equine marketplace'}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              testID="marketplace-create-horse-option"
-              style={[styles.modalOption, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
-              onPress={() => {
-                setShowCreateModal(false);
-                navigation.navigate('CreateListingMain');
-              }}
-              activeOpacity={0.8}
-            >
-              <View style={styles.modalOptionIconCrest}>
-                <BrandMark size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.modalOptionTextWrap}>
-                <Text style={[styles.modalOptionText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'إضافة حصان للبيع' : 'Add a Horse Listing'}
-                </Text>
-                <Text style={[styles.modalOptionSubtext, isRTL && styles.textRTL]}>
-                  {isArabic ? 'خيول عربية، قفز حواجز، قدرة وجمال' : 'Arabian, Showjumping, Endurance'}
-                </Text>
-              </View>
-              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={COLORS.accent} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="marketplace-create-equipment-option"
-              style={[styles.modalOption, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
-              onPress={() => {
-                setShowCreateModal(false);
-                navigation.navigate('CreateEquipmentScreen');
-              }}
-              activeOpacity={0.8}
-            >
-              <View style={styles.modalOptionIconCrest}>
-                <Ionicons name="shield-outline" size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.modalOptionTextWrap}>
-                <Text style={[styles.modalOptionText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'إضافة مستلزمات خيل' : 'Add Horse Equipment'}
-                </Text>
-                <Text style={[styles.modalOptionSubtext, isRTL && styles.textRTL]}>
-                  {isArabic ? 'سروج، لجام، أدوات عناية ومكملات' : 'Saddles, bridles, grooming & care'}
-                </Text>
-              </View>
-              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={COLORS.accent} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="marketplace-create-rider-gear-option"
-              style={[styles.modalOption, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
-              onPress={() => {
-                setShowCreateModal(false);
-                navigation.navigate('CreateRiderGearScreen');
-              }}
-              activeOpacity={0.8}
-            >
-              <View style={styles.modalOptionIconCrest}>
-                <Ionicons name="shirt-outline" size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.modalOptionTextWrap}>
-                <Text style={[styles.modalOptionText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'إضافة مستلزمات فارس' : 'Add Rider Gear'}
-                </Text>
-                <Text style={[styles.modalOptionSubtext, isRTL && styles.textRTL]}>
-                  {isArabic ? 'خوذ أمان، ملابس سباق، أحذية ركوب' : 'Helmets, breeches, riding boots'}
-                </Text>
-              </View>
-              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={COLORS.accent} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="marketplace-create-service-option"
-              style={[styles.modalOption, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
-              onPress={() => {
-                setShowCreateModal(false);
-                navigation.navigate('CreateServiceScreen');
-              }}
-              activeOpacity={0.8}
-            >
-              <View style={styles.modalOptionIconCrest}>
-                <Ionicons name="construct-outline" size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.modalOptionTextWrap}>
-                <Text style={[styles.modalOptionText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'إضافة خدمة جديدة' : 'Add Equestrian Service'}
-                </Text>
-                <Text style={[styles.modalOptionSubtext, isRTL && styles.textRTL]}>
-                  {isArabic ? 'إيواء مرابط، تدريب خيل، نقل معتمد' : 'Boarding, training, equine transport'}
-                </Text>
-              </View>
-              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={COLORS.accent} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="marketplace-create-modal-close"
-              style={styles.modalCancelBtn}
-              onPress={() => setShowCreateModal(false)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.modalCancelText}>{t('cancel')}</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -892,6 +595,15 @@ const styles = StyleSheet.create({
   brandTitleRow: {
     alignSelf: 'stretch',
     justifyContent: 'flex-start',
+  },
+  scopeBarScroll: {
+    marginBottom: SPACING.xs,
+  },
+  scopeBarContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    gap: 8,
   },
   scopeBar: {
     flexDirection: 'row',

@@ -224,17 +224,6 @@ export default function OffersScreen({ navigation }) {
     return t('offersAllRoles');
   };
 
-  const openOfferWhatsApp = (offer) => {
-    const amount = (offer.counter_amount || offer.amount || '').toLocaleString();
-    const msg = typeof t('offerWhatsAppMessage') === 'function'
-      ? t('offerWhatsAppMessage')(offer.horse_title || 'Horse', offer.id?.slice(0, 8), amount)
-      : `Regarding SteedMarket offer for ${offer.horse_title} (${amount} AED)`;
-    const url = `whatsapp://send?text=${encodeURIComponent(msg)}`;
-    Linking.openURL(url).catch(() => {
-      toast?.show ? toast.show('WhatsApp is not installed on this device', { type: 'error' }) : null;
-    });
-  };
-
   const openHorse = async (offer) => {
     try {
       const res = await apiService.getHorse(offer.horse_id);
@@ -244,13 +233,6 @@ export default function OffersScreen({ navigation }) {
     }
   };
 
-  const handleEscrowConciergeWhatsApp = () => {
-    const text = isArabic
-      ? 'مرحباً، أود استشارة مستشار الصفقات والضمان في ستيد ماركت بخصوص المفاوضات والعروض.'
-      : 'Hello SteedMarket Concierge, I need assistance regarding an offer negotiation or escrow process.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    Linking.openURL(url).catch(() => {});
-  };
 
   const handleLoadMore = useCallback(() => {
     if (loading || loadingMore || !hasMore) return;
@@ -349,19 +331,6 @@ export default function OffersScreen({ navigation }) {
             </Text>
           </View>
         </View>
-
-        {/* WhatsApp Consultation for Active Negotiations */}
-        {(isAccepted || isCountered || isPending) && (
-          <TouchableOpacity
-            testID={`offer-whatsapp-button-${offer.id}`}
-            style={[styles.whatsappInquiryBtn, isRTL && styles.rowRTL]}
-            onPress={() => openOfferWhatsApp(offer)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-            <Text style={styles.whatsappInquiryBtnText}>{t('offerWhatsAppInquiry')}</Text>
-          </TouchableOpacity>
-        )}
 
         {/* Buyer Pending Action (Cancel) */}
         {isPending && offer.buyer_id === user?.id && (
@@ -585,15 +554,6 @@ export default function OffersScreen({ navigation }) {
           >
             <Ionicons name="refresh-outline" size={18} color={COLORS.primary} />
           </TouchableOpacity>
-
-          <TouchableOpacity
-            testID="offers-header-concierge-btn"
-            style={styles.headerIconBtn}
-            onPress={handleEscrowConciergeWhatsApp}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.accentDark} />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -723,17 +683,7 @@ export default function OffersScreen({ navigation }) {
                 {t('browseHorses') || (isArabic ? 'استكشف الخيل' : 'Browse Horses')}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              testID="offers-empty-concierge-btn"
-              style={[styles.emptyConciergeBtn, isRTL && styles.rowRTL]}
-              onPress={handleEscrowConciergeWhatsApp}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={16} color="#10B981" />
-              <Text style={styles.emptyConciergeBtnText}>
-                {isArabic ? 'مستشار الصفقات والوساطة المباشرة' : 'Steed Concierge Negotiation Desk'}
-              </Text>
-            </TouchableOpacity>
+            
           </View>
         ) : (
           <FlatList
@@ -788,19 +738,6 @@ export default function OffersScreen({ navigation }) {
                     </Text>
                   </View>
                 </View>
-
-                {/* Escrow Concierge WhatsApp Action */}
-                <TouchableOpacity
-                  testID="offers-escrow-concierge-btn"
-                  style={[styles.shieldConciergeBtn, isRTL && styles.rowRTL]}
-                  onPress={handleEscrowConciergeWhatsApp}
-                  activeOpacity={0.85}
-                >
-                  <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-                  <Text style={styles.shieldConciergeBtnText}>
-                    {isArabic ? 'استشارة مسؤول الضمان والصفقات' : 'Consult Escrow & Settlement Officer'}
-                  </Text>
-                </TouchableOpacity>
               </View>
             }
             ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={COLORS.primary} style={styles.loadingMore} /> : null}

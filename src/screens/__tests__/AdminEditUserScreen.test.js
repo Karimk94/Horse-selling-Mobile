@@ -55,7 +55,7 @@ describe('AdminEditUserScreen', () => {
 
   it('handles back button navigation', () => {
     const goBack = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditUserScreen
         navigation={{ goBack }}
         route={{ params: { user: mockUser } }}
@@ -67,7 +67,7 @@ describe('AdminEditUserScreen', () => {
   });
 
   it('updates location when tapping UAE emirate chip', () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditUserScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { user: mockUser } }}
@@ -79,7 +79,7 @@ describe('AdminEditUserScreen', () => {
   });
 
   it('switches role when selecting a different role card', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditUserScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { user: mockUser } }}
@@ -100,7 +100,7 @@ describe('AdminEditUserScreen', () => {
   });
 
   it('toggles verification state upon pressing verify card', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditUserScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { user: mockUser } }}
@@ -139,7 +139,7 @@ describe('AdminEditUserScreen', () => {
 
   it('successfully saves and navigates back on valid submission', async () => {
     const goBack = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditUserScreen
         navigation={{ goBack }}
         route={{ params: { user: mockUser } }}
@@ -164,22 +164,18 @@ describe('AdminEditUserScreen', () => {
   });
 
   it('renders executive header hotline and member accreditation shield with officer consultation', () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditUserScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { user: mockUser } }}
       />
     );
 
-    // Header hotline button
-    expect(getByTestId('admin-edit-user-hotline-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('admin-edit-user-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    // Header hotline button is removed
+    expect(queryByTestId('admin-edit-user-hotline-btn')).toBeNull();
 
-    // Member trust & accreditation shield card & officer consultation button
+    // Member trust & accreditation shield card is rendered, consultation button removed
     expect(getByTestId('admin-user-accreditation-shield')).toBeTruthy();
-    expect(getByTestId('admin-user-officer-consult-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('admin-user-officer-consult-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(queryByTestId('admin-user-officer-consult-btn')).toBeNull();
   });
 });

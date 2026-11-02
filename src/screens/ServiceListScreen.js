@@ -191,20 +191,6 @@ export default function ServiceListScreen({ navigation, route }) {
 
   const hasActiveFilters = activeFiltersCount > 0;
 
-  const handleHeaderServiceHotline = () => {
-    const query = searchQuery ? `"${searchQuery}"` : '';
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود استشارة مكتب خدمات الفروسية بخصوص ${query || 'حجز إيواء، نقل خيل معتمد أو رعاية بيطرية'}.`
-      : `Hello SteedMarket Service Desk, I would like expert consultation on equine services ${query ? `regarding ${query}` : ''}.`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
   const getPricingLabel = (pricingType, price) => {
     if (pricingType === 'inquiry' || !price) {
       return isArabic ? 'تواصل للاستفسار' : 'Inquiry Required';
@@ -217,25 +203,7 @@ export default function ServiceListScreen({ navigation, route }) {
       per_head: isArabic ? 'د.إ / رأس' : 'AED / head',
     }[pricingType] || 'AED';
 
-    return `${price.toLocaleString()} ${suffix}`;
-  };
-
-  const handleWhatsAppConcierge = async () => {
-    const query = searchQuery ? `"${searchQuery}"` : (isArabic ? 'خدمات فروسية عامة' : 'General equine services');
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أبحث عن خدمة فروسية معتمدة (نقل / إيواء / بيطرة / تدريب): ${query}`
-      : `Hello SteedMarket, I am looking for verified equine services (Transport/Boarding/Vet/Training): ${query}`;
-    const url = `whatsapp://send?text=${encodeURIComponent(text)}`;
-    try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        await Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      }
-    } catch (e) {
-      console.warn('Cannot open WhatsApp:', e);
-    }
+    return `${Number(price).toLocaleString()} ${suffix}`;
   };
 
   const renderServiceCard = ({ item }) => {
@@ -334,28 +302,7 @@ export default function ServiceListScreen({ navigation, route }) {
             </Text>
           </View>
 
-          <View style={[styles.headerActionsGroup, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID="service-header-hotline-btn"
-              style={styles.headerHotlineBtn}
-              onPress={handleHeaderServiceHotline}
-              activeOpacity={0.8}
-              accessibilityLabel="Equine Service Concierge WhatsApp Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="service-header-create-button"
-              style={[styles.headerCreateBtn, isRTL && styles.rowRTL]}
-              onPress={() => navigation.navigate('CreateServiceScreen')}
-            >
-              <Ionicons name="add-circle" size={18} color={COLORS.accent} />
-              <Text style={styles.headerCreateText}>
-                {isArabic ? 'إضافة' : 'List Service'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          
         </View>
 
         {/* Search Bar */}
@@ -533,23 +480,6 @@ export default function ServiceListScreen({ navigation, route }) {
           )}
         </View>
 
-        {/* VIP Service Assurance & Escrow Booking Guarantee Ribbon */}
-        <TouchableOpacity
-          testID="service-escrow-banner"
-          style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-          onPress={handleHeaderServiceHotline}
-          activeOpacity={0.88}
-        >
-          <View style={styles.escrowBannerPulse} />
-          <Ionicons name="shield-checkmark" size={14} color="#D4AF37" />
-          <Text style={[styles.escrowBannerText, isRTL && styles.textRTL]}>
-            {isArabic
-              ? 'جميع مقدمي خدمات الإيواء والنقل والتدريب معتمدون ومؤمنون عبر ستيد ماركت'
-              : 'All boarding, transport & training providers verified & backed by SteedMarket'}
-          </Text>
-          <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color="#8C6D23" />
-        </TouchableOpacity>
-
         {/* Results Telemetry Indicator */}
         <View style={[styles.resultsSummaryRow, isRTL && styles.rowRTL]}>
           <Text testID="service-results-count" style={styles.resultsCountText}>
@@ -646,31 +576,6 @@ export default function ServiceListScreen({ navigation, route }) {
                     </TouchableOpacity>
                   ))}
                 </View>
-              </View>
-
-              {/* VIP Equine Services Concierge Card */}
-              <View style={styles.conciergeCard}>
-                <View style={[styles.conciergeHeader, isRTL && styles.rowRTL]}>
-                  <Ionicons name="diamond" size={16} color={COLORS.accent} />
-                  <Text style={styles.conciergeTitle}>
-                    {isArabic ? 'المساعد الشخصي لحجز خدمات الفروسية' : 'VIP Equine Services Concierge'}
-                  </Text>
-                </View>
-                <Text style={[styles.conciergeText, isRTL && styles.textRTL]}>
-                  {isArabic
-                    ? 'تبحث عن حجز إيواء خاص، نقل خيل مبرد، أو بيطار محترف؟ دع مستشارينا ينسقون خدمتك مع أفضل مزودي الخدمات المعتمدين.'
-                    : 'Looking for luxury stabling livery, climate-controlled horse transport, or certified farriers? Let our concierge coordinate with UAE vetted providers.'}
-                </Text>
-                <TouchableOpacity
-                  testID="service-empty-concierge-btn"
-                  style={[styles.conciergeBtn, isRTL && styles.rowRTL]}
-                  onPress={handleWhatsAppConcierge}
-                >
-                  <Ionicons name="logo-whatsapp" size={18} color={COLORS.white} />
-                  <Text style={styles.conciergeBtnText}>
-                    {isArabic ? 'تنسيق الخدمة عبر واتساب' : 'Coordinate via WhatsApp'}
-                  </Text>
-                </TouchableOpacity>
               </View>
 
               {/* Actions */}

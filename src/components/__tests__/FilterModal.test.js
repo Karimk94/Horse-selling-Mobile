@@ -285,26 +285,5 @@ describe('FilterModal Luxury Equine Discovery Intelligence', () => {
     });
   });
 
-  it('renders bespoke concierge discovery card and triggers WhatsApp concierge inquiry from header and discovery card', () => {
-    const screen = render(
-      <FilterModal
-        visible={true}
-        onClose={jest.fn()}
-        onApply={jest.fn()}
-        initialFilters={{ breed: 'Arabian', min_price: '50000' }}
-      />
-    );
-
-    // Header hotline button
-    expect(screen.getByTestId('filter-header-hotline-btn')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('filter-header-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-
-    // Bespoke discovery card & consultation button
-    expect(screen.getByTestId('filter-concierge-discovery-card')).toBeTruthy();
-    expect(screen.getByTestId('filter-concierge-hotline-btn')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('filter-concierge-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
 });
 

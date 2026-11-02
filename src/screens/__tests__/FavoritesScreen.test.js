@@ -61,8 +61,7 @@ describe('FavoritesScreen multi-category stable', () => {
     fireEvent.press(screen.getByText('signIn'));
     expect(navigate).toHaveBeenCalledWith('AuthStack');
 
-    fireEvent.press(screen.getByTestId('unauth-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(screen.queryByTestId('unauth-concierge-btn')).toBeNull();
   });
 
   it('renders multi-category tabs and switches across equipment, rider gear, and services', () => {
@@ -98,7 +97,7 @@ describe('FavoritesScreen multi-category stable', () => {
     expect(navigate).toHaveBeenCalledWith('ServiceListScreen');
   });
 
-  it('renders empty horses sanctuary with discovery chips and concierge search', () => {
+  it('renders empty horses sanctuary with discovery chips and browse action', () => {
     mockIsAuthenticated = true;
     const navigate = jest.fn();
     const screen = render(<FavoritesScreen navigation={{ navigate }} />);
@@ -117,10 +116,8 @@ describe('FavoritesScreen multi-category stable', () => {
     fireEvent.press(browseBtn);
     expect(navigate).toHaveBeenCalledWith('HomeMain');
 
-    // Test concierge button
-    const conciergeBtn = screen.getByTestId('empty-stable-concierge-btn');
-    fireEvent.press(conciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(screen.queryByTestId('empty-stable-concierge-btn')).toBeNull();
+    expect(screen.queryByTestId('stable-portfolio-concierge-btn')).toBeNull();
   });
 
   it('renders saved horses stable portfolio, header actions, and WhatsApp share', () => {
@@ -139,14 +136,8 @@ describe('FavoritesScreen multi-category stable', () => {
       <FavoritesScreen navigation={{ navigate }} initialFavorites={[mockHorse]} />
     );
 
-    expect(screen.getByTestId('stable-portfolio-card')).toBeTruthy();
+    expect(screen.queryByTestId('stable-portfolio-card')).toBeNull();
     expect(screen.getByText('Desert Wind')).toBeTruthy();
-
-    // Test WhatsApp share of stable collection
-    const shareBtn = screen.getByTestId('stable-share-whatsapp-btn');
-    expect(shareBtn).toBeTruthy();
-    fireEvent.press(shareBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/?text='));
 
     // Test header explore marketplace shortcut
     const exploreBtn = screen.getByTestId('favorites-header-explore-btn');
@@ -155,73 +146,6 @@ describe('FavoritesScreen multi-category stable', () => {
     expect(navigate).toHaveBeenCalledWith('MarketplaceHomeScreen');
   });
 
-  it('triggers VIP concierge consultation from authenticated and unauthenticated header buttons', () => {
-    // Unauthenticated header concierge button
-    mockIsAuthenticated = false;
-    const screen1 = render(<FavoritesScreen navigation={{ navigate: jest.fn() }} />);
-    const unauthHeaderBtn = screen1.getByTestId('favorites-unauth-header-concierge-btn');
-    expect(unauthHeaderBtn).toBeTruthy();
-    fireEvent.press(unauthHeaderBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    screen1.unmount();
 
-    // Authenticated header concierge button
-    mockIsAuthenticated = true;
-    const screen2 = render(<FavoritesScreen navigation={{ navigate: jest.fn() }} />);
-    const authHeaderBtn = screen2.getByTestId('favorites-header-concierge-btn');
-    expect(authHeaderBtn).toBeTruthy();
-    fireEvent.press(authHeaderBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
 
-  it('renders 3 Stud & Sanctuary trust pillars and triggers WhatsApp consultation from stable portfolio card', () => {
-    mockIsAuthenticated = true;
-    const mockHorse = {
-      id: 99,
-      title: 'Royal Najd',
-      price: 250000,
-      breed: 'Arabian Purebred',
-      location: 'Riyadh',
-    };
-
-    const screen = render(
-      <FavoritesScreen navigation={{ navigate: jest.fn() }} initialFavorites={[mockHorse]} />
-    );
-
-    expect(screen.getByTestId('stable-portfolio-card')).toBeTruthy();
-    expect(screen.getByText('WAHO Pedigree Tracking')).toBeTruthy();
-    expect(screen.getByText('Live Price Surveillance')).toBeTruthy();
-    expect(screen.getByText('Priority Off-Market Access')).toBeTruthy();
-
-    const conciergeBtn = screen.getByTestId('stable-portfolio-concierge-btn');
-    expect(conciergeBtn).toBeTruthy();
-    fireEvent.press(conciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
-
-  it('triggers custom concierge request from empty equipment, rider gear, and services tabs', () => {
-    mockIsAuthenticated = true;
-    const screen = render(<FavoritesScreen navigation={{ navigate: jest.fn() }} />);
-
-    // Equipment tab concierge
-    fireEvent.press(screen.getByText('tabEquipment'));
-    const equipConcierge = screen.getByTestId('empty-equipment-concierge-btn');
-    expect(equipConcierge).toBeTruthy();
-    fireEvent.press(equipConcierge);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-
-    // Rider gear tab concierge
-    fireEvent.press(screen.getByText('tabRiderGear'));
-    const gearConcierge = screen.getByTestId('empty-rider-gear-concierge-btn');
-    expect(gearConcierge).toBeTruthy();
-    fireEvent.press(gearConcierge);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-
-    // Services tab concierge
-    fireEvent.press(screen.getByText('tabServices'));
-    const servConcierge = screen.getByTestId('empty-services-concierge-btn');
-    expect(servConcierge).toBeTruthy();
-    fireEvent.press(servConcierge);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
 });

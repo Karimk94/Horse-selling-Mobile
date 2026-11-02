@@ -69,15 +69,4 @@ describe('ErrorBoundary', () => {
     expect(getByText('Recovered')).toBeTruthy();
   });
 
-  it('renders VIP Concierge support hotline button and triggers WhatsApp link', () => {
-    const { getByTestId } = render(
-      <ErrorBoundary>
-        <ProblematicComponent shouldThrow={true} />
-      </ErrorBoundary>
-    );
-
-    expect(getByTestId('error-boundary-concierge-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('error-boundary-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
 });

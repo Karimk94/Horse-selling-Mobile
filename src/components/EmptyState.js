@@ -21,19 +21,6 @@ export default function EmptyState({
   const btnLabel = buttonTitle || actionLabel;
   const handleBtnPress = onButtonPress || onAction;
 
-  const handleConciergePress = () => {
-    if (onConciergePress) {
-      onConciergePress();
-    } else {
-      const text = isRTL
-        ? `مرحباً وسيط ستيد ماركت، أود المساعدة في البحث عن طلب خاص (${title})`
-        : `Hello SteedMarket VIP Concierge, I am looking for a specific equestrian inquiry regarding: "${title}".`;
-      try {
-        const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      } catch (e) {}
-    }
-  };
 
   return (
     <View testID="empty-state-container" style={styles.container}>
@@ -86,25 +73,6 @@ export default function EmptyState({
           <Text style={styles.actionButtonText}>{btnLabel}</Text>
         </TouchableOpacity>
       ) : null}
-
-      {/* Optional VIP Equine Concierge Hotline Button */}
-      {showConcierge && (
-        <TouchableOpacity
-          testID="empty-state-concierge-btn"
-          style={[styles.conciergeButton, isRTL && styles.rowRTL]}
-          onPress={handleConciergePress}
-          activeOpacity={0.85}
-          accessibilityLabel="VIP Equine Concierge on WhatsApp"
-        >
-          <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-          <Text style={[styles.conciergeButtonText, isRTL && styles.textRTL]}>
-            {conciergeText ||
-              (isRTL
-                ? 'استعن بوسيط ستيد ماركت الخاص للبحث عن طلبك'
-                : 'Inquire with SteedMarket VIP Concierge')}
-          </Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 }

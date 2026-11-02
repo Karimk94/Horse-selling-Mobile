@@ -72,18 +72,6 @@ export default function SignupScreen({ navigation }) {
   const [signupError, setSignupError] = useState('');
   const toast = useToast();
 
-  const handleConciergeInquiry = () => {
-    const isArabic = language === 'ar';
-    const text = isArabic
-      ? 'مرحباً، أود المساعدة في إكمال تسجيل عضويتي في منصة ستيد ماركت.'
-      : 'Hello SteedMarket Concierge, I need assistance registering my equestrian membership on SteedMarket.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -211,16 +199,7 @@ export default function SignupScreen({ navigation }) {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                testID="signup-concierge-support-btn"
-                style={styles.conciergeHeaderBtn}
-                onPress={handleConciergeInquiry}
-                activeOpacity={0.8}
-                accessibilityLabel="WhatsApp Concierge"
-              >
-                <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-              </TouchableOpacity>
-            </View>
+              </View>
           </View>
 
           {/* Header */}
@@ -704,19 +683,6 @@ export default function SignupScreen({ navigation }) {
                 </Text>
               </View>
             </View>
-
-            {/* 1-Tap Onboarding Concierge Action */}
-            <TouchableOpacity
-              testID="signup-concierge-btn"
-              style={[styles.shieldConciergeBtn, isRTL && styles.rowRTL]}
-              onPress={handleConciergeInquiry}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-              <Text style={styles.shieldConciergeBtnText}>
-                {language === 'ar' ? 'استشارة مستشار التسجيل والعضوية' : 'Consult Membership Concierge'}
-              </Text>
-            </TouchableOpacity>
           </View>
         </Animated.View>
       </ScrollView>

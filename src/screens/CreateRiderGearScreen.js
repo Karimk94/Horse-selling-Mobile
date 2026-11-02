@@ -136,26 +136,6 @@ export default function CreateRiderGearScreen({ navigation, route, initialValues
     setLocationResults([]);
   };
 
-  const handleConciergeInquiry = () => {
-    const query = isArabic
-      ? 'مرحباً، أود المساعدة في تقييم وتوثيق ملابس ومعدات الفارس الخاصة بي لعرضها في سوق SteedMarket.'
-      : 'Hello, I would like concierge assistance with rider apparel valuation, sizing advice, and listing on SteedMarket.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(query)}`;
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handleRiderSafetyConcierge = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود استشارة أخصائي معايير السلامة ومقاسات الخوذ وسترات الحماية المعتمدة لعرضها في المنصة.'
-      : 'Hello SteedMarket, I would like to consult a certified equestrian safety specialist regarding helmet standards, airbag vests, and boot sizing.';
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
 
   const handleSubmit = async () => {
@@ -253,16 +233,7 @@ export default function CreateRiderGearScreen({ navigation, route, initialValues
                 {isArabic ? 'خوذات، بوتات، سترات سلامة، وبناطيل ركوب' : 'Helmets, boots, vests & show attire'}
               </Text>
             </View>
-            <TouchableOpacity
-              testID="create-ridergear-header-concierge-btn"
-              style={styles.headerConciergeBtn}
-              onPress={handleConciergeInquiry}
-              accessibilityRole="button"
-              accessibilityLabel="WhatsApp Concierge"
-            >
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </TouchableOpacity>
-          </View>
+            </View>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -288,22 +259,6 @@ export default function CreateRiderGearScreen({ navigation, route, initialValues
               <Text style={styles.tipDesc}>{t('riderGearTipsDesc')}</Text>
             </View>
           </View>
-
-          {/* 1-Tap Rider Safety & Sizing Concierge */}
-          <TouchableOpacity
-            testID="seller-rider-safety-btn"
-            style={[styles.safetySpecialistBtn, isRTL && styles.rowRTL]}
-            onPress={handleRiderSafetyConcierge}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="shield-checkmark" size={16} color="#047857" />
-            <Text style={[styles.safetySpecialistBtnText, isRTL && styles.textRTL]}>
-              {isArabic
-                ? 'استشارة معايير السلامة ومقاسات الخوذ والسترات عبر واتساب'
-                : 'Consult Safety Standards & Gear Fit Specialist via WhatsApp'}
-            </Text>
-            <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-          </TouchableOpacity>
 
           {/* Title */}
           <View style={styles.inputGroup}>
@@ -619,17 +574,7 @@ export default function CreateRiderGearScreen({ navigation, route, initialValues
               </View>
             </View>
 
-            <TouchableOpacity
-              testID="create-ridergear-concierge-btn"
-              style={[styles.conciergeConsultBtn, isRTL && styles.rowRTL]}
-              onPress={handleConciergeInquiry}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-              <Text style={styles.conciergeConsultBtnText}>
-                {isArabic ? 'مستشار توثيق ومقاسات أزياء الفارس عبر واتساب' : 'VIP Fashion & Gear Concierge on WhatsApp'}
-              </Text>
-            </TouchableOpacity>
+            
           </View>
 
           {/* Submit Button */}

@@ -188,42 +188,10 @@ export default function RiderGearListScreen({ navigation, route }) {
 
   const hasActiveFilters = activeFiltersCount > 0;
 
-  const handleHeaderApparelHotline = () => {
-    const query = searchQuery ? `"${searchQuery}"` : '';
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود استشارة أخصائي أزياء ومستلزمات الفارس بخصوص ${query || 'خوذات، ملابس ركوب وأحذية معتمدة'}.`
-      : `Hello SteedMarket Stylist, I would like expert consultation on rider apparel & gear ${query ? `matching ${query}` : ''}.`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
   const getGenderLabel = (g) => {
     if (g === 'male') return isArabic ? 'رجالي' : 'Men';
     if (g === 'female') return isArabic ? 'نسائي' : 'Women';
     return isArabic ? 'للجنسين' : 'Unisex';
-  };
-
-  const handleWhatsAppConcierge = async () => {
-    const query = searchQuery ? `"${searchQuery}"` : (isArabic ? 'أزياء ومستلزمات عامة' : 'General rider apparel & gear');
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أبحث عن مستلزمات وأزياء فروسية بمواصفات معينة: ${query}`
-      : `Hello SteedMarket, I am looking for rider gear & apparel with specific criteria: ${query}`;
-    const url = `whatsapp://send?text=${encodeURIComponent(text)}`;
-    try {
-      const canOpen = await Linking.canOpenURL(url);
-      if (canOpen) {
-        await Linking.openURL(url);
-      } else {
-        await Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      }
-    } catch (e) {
-      console.warn('Cannot open WhatsApp:', e);
-    }
   };
 
   const renderRiderGearCard = ({ item }) => {
@@ -333,28 +301,7 @@ export default function RiderGearListScreen({ navigation, route }) {
             </Text>
           </View>
 
-          <View style={[styles.headerActionsGroup, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID="ridergear-header-hotline-btn"
-              style={styles.headerHotlineBtn}
-              onPress={handleHeaderApparelHotline}
-              activeOpacity={0.8}
-              accessibilityLabel="Rider Stylist WhatsApp Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="ridergear-header-create-button"
-              style={[styles.headerCreateBtn, isRTL && styles.rowRTL]}
-              onPress={() => navigation.navigate('CreateRiderGearScreen')}
-            >
-              <Ionicons name="add-circle" size={18} color={COLORS.accent} />
-              <Text style={styles.headerCreateText}>
-                {isArabic ? 'إضافة' : 'Post Gear'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          
         </View>
 
         {/* Search Bar */}
@@ -528,23 +475,6 @@ export default function RiderGearListScreen({ navigation, route }) {
           )}
         </View>
 
-        {/* VIP Apparel Fit & Authentication Guarantee Ribbon */}
-        <TouchableOpacity
-          testID="ridergear-escrow-banner"
-          style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-          onPress={handleHeaderApparelHotline}
-          activeOpacity={0.88}
-        >
-          <View style={styles.escrowBannerPulse} />
-          <Ionicons name="shield-checkmark" size={14} color="#D4AF37" />
-          <Text style={[styles.escrowBannerText, isRTL && styles.textRTL]}>
-            {isArabic
-              ? 'ضمان الأصالة والمقاس المعتمد لجميع خوذات وسترات وأحذية الفارس'
-              : 'Certified authenticity & fit assurance for all riding helmets, boots & apparel'}
-          </Text>
-          <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color="#8C6D23" />
-        </TouchableOpacity>
-
         {/* Results Telemetry Indicator */}
         <View style={[styles.resultsSummaryRow, isRTL && styles.rowRTL]}>
           <Text testID="ridergear-results-count" style={styles.resultsCountText}>
@@ -641,31 +571,6 @@ export default function RiderGearListScreen({ navigation, route }) {
                     </TouchableOpacity>
                   ))}
                 </View>
-              </View>
-
-              {/* VIP Haute-Equestrian Concierge Card */}
-              <View style={styles.conciergeCard}>
-                <View style={[styles.conciergeHeader, isRTL && styles.rowRTL]}>
-                  <Ionicons name="diamond" size={16} color={COLORS.accent} />
-                  <Text style={styles.conciergeTitle}>
-                    {isArabic ? 'المساعد الشخصي لأزياء الفارس' : 'Haute-Equestrian Concierge'}
-                  </Text>
-                </View>
-                <Text style={[styles.conciergeText, isRTL && styles.textRTL]}>
-                  {isArabic
-                    ? 'تبحث عن مقاس محدد، سترة مسابقات دولية، أو خوذة بمواصفات أمان خاصة؟ دع مستشارينا ينسقون طلبك مع متاجر الإمارات الشريكة.'
-                    : 'Searching for tailored jackets, custom riding boots, or certified air vests? Let our equestrian concierge source them directly across UAE tack boutiques.'}
-                </Text>
-                <TouchableOpacity
-                  testID="ridergear-empty-concierge-btn"
-                  style={[styles.conciergeBtn, isRTL && styles.rowRTL]}
-                  onPress={handleWhatsAppConcierge}
-                >
-                  <Ionicons name="logo-whatsapp" size={18} color={COLORS.white} />
-                  <Text style={styles.conciergeBtnText}>
-                    {isArabic ? 'استشارة الخبير عبر واتساب' : 'Consult Concierge on WhatsApp'}
-                  </Text>
-                </TouchableOpacity>
               </View>
 
               {/* Actions */}

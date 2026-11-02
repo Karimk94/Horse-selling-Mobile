@@ -44,9 +44,9 @@ describe('SellHomeScreen branding and functionality', () => {
     expect(screen.getByText('Sell a Horse')).toBeTruthy();
     expect(screen.getByText('signIn')).toBeTruthy();
     expect(screen.getByTestId('seller-portal-vip-badge')).toBeTruthy();
-    expect(screen.getByTestId('seller-merchant-shield')).toBeTruthy();
-    expect(screen.getByTestId('seller-offmarket-consignment-card')).toBeTruthy();
-    expect(screen.getByTestId('seller-hub-header-concierge-btn')).toBeTruthy();
+    expect(screen.queryByTestId('seller-merchant-shield')).toBeNull();
+    expect(screen.queryByTestId('seller-offmarket-consignment-card')).toBeNull();
+    expect(screen.queryByTestId('seller-hub-header-concierge-btn')).toBeNull();
 
     fireEvent.press(screen.getByTestId('sell-signin-btn'));
     expect(navigate).toHaveBeenCalledWith('AuthStack');
@@ -104,7 +104,7 @@ describe('SellHomeScreen branding and functionality', () => {
     expect(navigate).toHaveBeenCalledWith('CreateServiceScreen');
   });
 
-  it('renders merchant category badges and triggers WhatsApp concierge consultation from all buttons', () => {
+  it('renders merchant category badges and verifies concierge WhatsApp buttons are removed', () => {
     const screen = render(<SellHomeScreen navigation={{ navigate: jest.fn() }} />);
 
     expect(screen.getByTestId('sell-type-badge-horse')).toBeTruthy();
@@ -112,22 +112,8 @@ describe('SellHomeScreen branding and functionality', () => {
     expect(screen.getByTestId('sell-type-badge-rider_gear')).toBeTruthy();
     expect(screen.getByTestId('sell-type-badge-services')).toBeTruthy();
 
-    // Header concierge shortcut
-    const headerConciergeBtn = screen.getByTestId('seller-hub-header-concierge-btn');
-    expect(headerConciergeBtn).toBeTruthy();
-    fireEvent.press(headerConciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-
-    // Merchant concierge card button
-    const conciergeBtn = screen.getByTestId('sell-merchant-concierge-btn');
-    expect(conciergeBtn).toBeTruthy();
-    fireEvent.press(conciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledTimes(2);
-
-    // Off-market consignment concierge button
-    const offmarketBtn = screen.getByTestId('seller-offmarket-concierge-btn');
-    expect(offmarketBtn).toBeTruthy();
-    fireEvent.press(offmarketBtn);
-    expect(Linking.openURL).toHaveBeenCalledTimes(3);
+    expect(screen.queryByTestId('seller-hub-header-concierge-btn')).toBeNull();
+    expect(screen.queryByTestId('sell-merchant-concierge-btn')).toBeNull();
+    expect(screen.queryByTestId('seller-offmarket-concierge-btn')).toBeNull();
   });
 });

@@ -46,45 +46,6 @@ const OfferHistorySheet = ({
   const [responseErrors, setResponseErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
-  const handleOfferConciergeHotline = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود استشارة الوسيط المعتمد بخصوص تقديم أو مراجعة عرض مالي لـ "${horseTitle || 'هذا الخيل'}"${listingPrice ? ` (السعر المطلوب: ${listingPrice.toLocaleString()} درهم)` : ''}.`
-      : `Hello SteedMarket Concierge, I would like to consult an accredited broker regarding an offer for "${horseTitle || 'this horse'}"${listingPrice ? ` (Asking Price: ${listingPrice.toLocaleString()} AED)` : ''}.`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleEscrowConcierge = (offer) => {
-    const isArabic = isRTL;
-    const amt = offer?.counter_amount || offer?.amount || 0;
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود تفعيل خدمة الإيداع والوساطة المالية الآمنة (Escrow) للعرض المقدم بقيمة ${amt.toLocaleString()} درهم لخيل "${horseTitle}".`
-      : `Hello SteedMarket Escrow Concierge, I would like to initiate certified escrow protection for the offer of ${amt.toLocaleString()} AED on "${horseTitle}".`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleValuationConcierge = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود استشارة وسيط معتمد لتقييم السعر العادل لخيل "${horseTitle}"${listingPrice ? ` المعروض بسعر ${listingPrice.toLocaleString()} درهم` : ''} قبل تقديم عرض رسمي.`
-      : `Hello SteedMarket Concierge, I would like expert broker valuation assistance for "${horseTitle}"${listingPrice ? ` listed at ${listingPrice.toLocaleString()} AED` : ''} before submitting an offer.`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   useEffect(() => {
     if (isVisible && horseId) {
@@ -219,21 +180,6 @@ const OfferHistorySheet = ({
     );
   };
 
-  const handleWhatsAppDiscuss = (offer) => {
-    const phone = sellerPhone || offer?.seller_phone || offer?.buyer_phone || '';
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
-    const title = horseTitle || offer?.horse_title || `Horse #${horseId}`;
-    const amountFormatted = (offer?.amount || 0).toLocaleString();
-    const msg = typeof t('offerWhatsAppMessage') === 'function'
-      ? t('offerWhatsAppMessage')(title, (offer?.id || '').slice(0, 8), amountFormatted)
-      : `Hello, discussing offer on "${title}" for ${amountFormatted} AED`;
-    const url = cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
-      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    Linking.openURL(url).catch(() => {
-      toast?.show?.(t('whatsappFailed') || 'Could not open WhatsApp', { type: 'error' });
-    });
-  };
 
   const getStatusBadgeStyle = (status) => {
     switch (status) {
@@ -315,16 +261,6 @@ const OfferHistorySheet = ({
           </View>
 
           <View style={[styles.headerActionsRight, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID="offer-header-hotline-btn"
-              style={styles.headerHotlineBtn}
-              onPress={handleOfferConciergeHotline}
-              activeOpacity={0.8}
-              accessibilityLabel="Offer Concierge Hotline"
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            </TouchableOpacity>
-
             {userRole === 'buyer' && !showOfferForm ? (
               <TouchableOpacity
                 testID="create-offer-button"
@@ -477,20 +413,7 @@ const OfferHistorySheet = ({
                 <Text style={styles.emptyActionBtnText}>{t('makeOffer')}</Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity
-              testID="offer-empty-concierge-btn"
-              style={[styles.emptyConciergeBtn, isRTL && styles.rowRTL]}
-              onPress={handleValuationConcierge}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-              <Text style={styles.emptyConciergeBtnText}>
-                {isRTL
-                  ? 'استشارة وسيط الخيل لتقييم السعر العادل'
-                  : 'Consult Equine Broker on Fair Valuation'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+            </View>
         ) : (
           <ScrollView contentContainerStyle={styles.offersList} keyboardShouldPersistTaps="handled">
             {offers.map((offer) => {
@@ -647,30 +570,8 @@ const OfferHistorySheet = ({
                   </View>
                 </View>
 
-                <TouchableOpacity
-                  testID="offer-concierge-escrow-btn"
-                  style={[styles.escrowCtaBtn, isRTL && styles.rowRTL]}
-                  activeOpacity={0.85}
-                  onPress={() => handleEscrowConcierge(selectedOffer)}
-                >
-                  <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-                  <Text style={styles.escrowCtaBtnText}>
-                    {isRTL
-                      ? 'طلب تفعيل الضمان المالي والوساطة عبر واتساب'
-                      : 'Request Escrow Protection on WhatsApp'}
-                  </Text>
-                </TouchableOpacity>
+                
               </View>
-
-              {/* WhatsApp Negotiation Bridge */}
-              <TouchableOpacity
-                testID="whatsapp-offer-button"
-                style={[styles.whatsappBtn, isRTL && styles.rowRTL]}
-                onPress={() => handleWhatsAppDiscuss(selectedOffer)}
-              >
-                <Ionicons name="logo-whatsapp" size={18} color={COLORS.white} />
-                <Text style={styles.whatsappBtnText}>{t('offerWhatsAppInquiry')}</Text>
-              </TouchableOpacity>
             </ScrollView>
 
             {/* Seller Action Buttons for Pending Offer */}

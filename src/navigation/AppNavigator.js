@@ -78,6 +78,8 @@ function BrowseStack() {
       <Stack.Screen name="ServiceDetailScreen" component={ServiceDetailScreen} />
       <Stack.Screen name="CreateServiceScreen" component={CreateServiceScreen} />
       <Stack.Screen name="AdminModerationDashboardScreen" component={AdminModerationDashboardScreen} />
+      <Stack.Screen name="Offers" component={OffersScreen} />
+      <Stack.Screen name="OffersScreen" component={OffersScreen} />
     </Stack.Navigator>
   );
 }
@@ -97,6 +99,8 @@ function FavoritesStack() {
       <Stack.Screen name="RiderGearDetailScreen" component={RiderGearDetailScreen} />
       <Stack.Screen name="ServiceListScreen" component={ServiceListScreen} />
       <Stack.Screen name="ServiceDetailScreen" component={ServiceDetailScreen} />
+      <Stack.Screen name="Offers" component={OffersScreen} />
+      <Stack.Screen name="OffersScreen" component={OffersScreen} />
     </Stack.Navigator>
   );
 }
@@ -109,6 +113,8 @@ function SellStack() {
       <Stack.Screen name="CreateEquipmentScreen" component={CreateEquipmentScreen} />
       <Stack.Screen name="CreateRiderGearScreen" component={CreateRiderGearScreen} />
       <Stack.Screen name="CreateServiceScreen" component={CreateServiceScreen} />
+      <Stack.Screen name="Offers" component={OffersScreen} />
+      <Stack.Screen name="OffersScreen" component={OffersScreen} />
     </Stack.Navigator>
   );
 }
@@ -119,13 +125,20 @@ function ProfileStack() {
       <Stack.Screen name="ProfileMain" component={ProfileScreen} />
       <Stack.Screen name="SavedAlerts" component={SavedAlertsScreen} />
       <Stack.Screen name="Offers" component={OffersScreen} />
+      <Stack.Screen name="OffersScreen" component={OffersScreen} />
       <Stack.Screen
         name="HorseDetail"
         component={HorseDetailScreen}
         options={{ animation: 'slide_from_right' }}
       />
+      <Stack.Screen name="EquipmentListScreen" component={EquipmentListScreen} />
+      <Stack.Screen name="EquipmentList" component={EquipmentListScreen} />
       <Stack.Screen name="EquipmentDetailScreen" component={EquipmentDetailScreen} />
+      <Stack.Screen name="RiderGearListScreen" component={RiderGearListScreen} />
+      <Stack.Screen name="RiderGearList" component={RiderGearListScreen} />
       <Stack.Screen name="RiderGearDetailScreen" component={RiderGearDetailScreen} />
+      <Stack.Screen name="ServiceListScreen" component={ServiceListScreen} />
+      <Stack.Screen name="ServiceList" component={ServiceListScreen} />
       <Stack.Screen name="ServiceDetailScreen" component={ServiceDetailScreen} />
     </Stack.Navigator>
   );
@@ -195,7 +208,7 @@ function MainTabs() {
             return (
               <View style={styles.sellButtonContainer}>
                 <View style={[styles.sellButton, focused && styles.sellButtonFocused]}>
-                  <Ionicons name="add" size={26} color={COLORS.white} />
+                  <Ionicons name="add" size={24} color={COLORS.white} />
                 </View>
               </View>
             );
@@ -290,12 +303,13 @@ const styles = StyleSheet.create({
   sellButtonContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -14,
+    marginTop: -20,
+    marginBottom: 4,
   },
   sellButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: COLORS.primary,
     borderWidth: 2,
     borderColor: COLORS.accent,

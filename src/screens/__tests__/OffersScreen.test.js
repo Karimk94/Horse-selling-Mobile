@@ -228,7 +228,7 @@ describe('OffersScreen', () => {
     expect(screen.getByPlaceholderText('counterAmount').props.value).toBe('11000');
   });
 
-  it('renders WhatsApp consultation button for active offers', async () => {
+  it('verifies WhatsApp consultation button is removed for active offers', async () => {
     apiService.getMyOffers.mockResolvedValue({
       data: { offers: [buildOffer({ id: 'offer-wa-1', amount: 50000 })], total: 1, has_more: false },
     });
@@ -236,7 +236,7 @@ describe('OffersScreen', () => {
     const screen = render(<OffersScreen navigation={navigation} />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('offer-whatsapp-button-offer-wa-1')).toBeTruthy();
+      expect(screen.queryByTestId('offer-whatsapp-button-offer-wa-1')).toBeNull();
     });
   });
 
@@ -317,59 +317,41 @@ describe('OffersScreen', () => {
     });
   });
 
-  it('triggers escrow concierge consultation when header concierge button is pressed', async () => {
+  it('verifies header concierge button is removed', async () => {
     apiService.getMyOffers.mockResolvedValue({
       data: { offers: [], total: 0, has_more: false },
     });
-    const { Linking } = require('react-native');
-    jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve());
 
     const screen = render(<OffersScreen navigation={navigation} />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('offers-header-concierge-btn')).toBeTruthy();
+      expect(screen.queryByTestId('offers-header-concierge-btn')).toBeNull();
     });
-
-    fireEvent.press(screen.getByTestId('offers-header-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    Linking.openURL.mockRestore?.();
   });
 
-  it('renders SteedMarket Verified Equine Escrow & Settlement Shield card and triggers WhatsApp consultation from shield button', async () => {
+  it('verifies escrow concierge button is removed from settlement shield', async () => {
     apiService.getMyOffers.mockResolvedValue({
       data: { offers: [buildOffer({ id: 'offer-shield-1' })], total: 1, has_more: false },
     });
-    const { Linking } = require('react-native');
-    jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve());
 
     const screen = render(<OffersScreen navigation={navigation} />);
 
     await waitFor(() => {
       expect(screen.getByTestId('offers-settlement-shield')).toBeTruthy();
-      expect(screen.getByTestId('offers-escrow-concierge-btn')).toBeTruthy();
+      expect(screen.queryByTestId('offers-escrow-concierge-btn')).toBeNull();
     });
-
-    fireEvent.press(screen.getByTestId('offers-escrow-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    Linking.openURL.mockRestore?.();
   });
 
-  it('renders VIP cockpit accreditation badge and connects empty-state concierge hotline to WhatsApp', async () => {
+  it('renders VIP cockpit accreditation badge and verifies empty-state concierge hotline is removed', async () => {
     apiService.getMyOffers.mockResolvedValue({
       data: { offers: [], total: 0, has_more: false },
     });
-    const { Linking } = require('react-native');
-    jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve());
 
     const screen = render(<OffersScreen navigation={navigation} />);
 
     await waitFor(() => {
       expect(screen.getByTestId('offers-cockpit-vip-badge')).toBeTruthy();
-      expect(screen.getByTestId('offers-empty-concierge-btn')).toBeTruthy();
+      expect(screen.queryByTestId('offers-empty-concierge-btn')).toBeNull();
     });
-
-    fireEvent.press(screen.getByTestId('offers-empty-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    Linking.openURL.mockRestore?.();
   });
 });

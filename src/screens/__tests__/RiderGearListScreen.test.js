@@ -79,18 +79,13 @@ describe('RiderGearListScreen', () => {
     });
   });
 
-  it('navigates to CreateRiderGearScreen from header create button and FAB', async () => {
+  it('navigates to CreateRiderGearScreen from FAB', async () => {
     const navigate = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <RiderGearListScreen navigation={{ navigate }} route={{ params: { language: 'en' } }} />
     );
 
-    await waitFor(() => {
-      expect(getByTestId('ridergear-header-create-button')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('ridergear-header-create-button'));
-    expect(navigate).toHaveBeenCalledWith('CreateRiderGearScreen');
+    expect(queryByTestId('ridergear-header-create-button')).toBeNull();
 
     fireEvent.press(getByTestId('ridergear-fab-create-btn'));
     expect(navigate).toHaveBeenCalledWith('CreateRiderGearScreen');
@@ -173,63 +168,11 @@ describe('RiderGearListScreen', () => {
     });
   });
 
-  it('handles VIP Haute-Equestrian Concierge WhatsApp inquiry in empty state', async () => {
-    apiService.getRiderGearList.mockResolvedValue({
-      data: { total: 0, items: [] },
-    });
 
-    const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <RiderGearListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('ridergear-empty-concierge-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('ridergear-empty-concierge-btn'));
-
-    await waitFor(() => {
-      expect(canOpenSpy).toHaveBeenCalled();
-      expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('whatsapp://send?text='));
-    });
-
-    canOpenSpy.mockRestore();
-    openSpy.mockRestore();
+  it('renders VIP accreditation badge in header', async () => {
+    const { getByTestId, queryByTestId } = render(<RiderGearListScreen navigation={{ navigate: jest.fn(), goBack: jest.fn() }} route={{ params: {} }} />);
+    expect(getByTestId('ridergear-vip-badge')).toBeTruthy();
+    expect(queryByTestId('ridergear-header-hotline-btn')).toBeNull();
   });
 
-  it('renders VIP accreditation badge and triggers stylist hotline from header', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <RiderGearListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('ridergear-vip-badge')).toBeTruthy();
-      expect(getByTestId('ridergear-header-hotline-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('ridergear-header-hotline-btn'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
-
-  it('renders VIP escrow guarantee ribbon and triggers consultation on tap', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const { getByTestId } = render(
-      <RiderGearListScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(getByTestId('ridergear-escrow-banner')).toBeTruthy();
-    });
-
-    fireEvent.press(getByTestId('ridergear-escrow-banner'));
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
 });

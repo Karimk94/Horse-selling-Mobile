@@ -110,13 +110,6 @@ export default function SellHomeScreen({ navigation }) {
     loadSellerMetrics();
   };
 
-  const handleConciergeWhatsApp = () => {
-    const text = isArabic
-      ? 'مرحباً، أود استشارة مستشار مبيعات ستيد ماركت بخصوص إدراج إعلانات خيل أو خدمات مربط.'
-      : 'Hello SteedMarket Seller Concierge, I would like guidance on listing horses or stable services.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    Linking.openURL(url).catch(() => {});
-  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -164,16 +157,7 @@ export default function SellHomeScreen({ navigation }) {
               </Text>
             </View>
 
-            <TouchableOpacity
-              testID="seller-hub-header-concierge-btn"
-              style={styles.headerConciergeBtn}
-              onPress={handleConciergeWhatsApp}
-              accessibilityRole="button"
-              accessibilityLabel="WhatsApp Concierge"
-            >
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </TouchableOpacity>
-          </View>
+            </View>
 
           {isAuthenticated && actionableOffers > 0 && (
             <TouchableOpacity
@@ -297,57 +281,6 @@ export default function SellHomeScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            {/* Direct Quick Action to Offers */}
-            <TouchableOpacity
-              testID="seller-action-offers-btn"
-              style={[styles.sellerActionOffersBtn, isRTL && styles.rowRTL]}
-              onPress={() => navigation.navigate('Offers')}
-              activeOpacity={0.82}
-            >
-              <View style={[styles.sellerActionOffersLeft, isRTL && styles.rowRTL]}>
-                <View style={styles.sellerActionOffersIconWrap}>
-                  <Ionicons name="pricetags-outline" size={16} color={COLORS.accentDark} />
-                </View>
-                <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-                  <Text style={styles.sellerActionOffersTitle}>
-                    {isArabic ? 'مراجعة عروض الأسعار والمفاوضات' : 'Review Buyer Offers & Inquiries'}
-                  </Text>
-                  <Text style={styles.sellerActionOffersSub}>
-                    {isArabic
-                      ? 'متابعة العروض الرسمية المقدمة على خيلك ومقتنياتك'
-                      : 'Track formal bids and direct negotiation terms'}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={[styles.sellerActionOffersRight, isRTL && styles.rowRTL]}>
-                {actionableOffers > 0 && (
-                  <View style={styles.offersCounterBadge}>
-                    <Text style={styles.offersCounterBadgeText}>
-                      {isArabic ? `${actionableOffers} جديد` : `${actionableOffers} new`}
-                    </Text>
-                  </View>
-                )}
-                <Ionicons
-                  name={isRTL ? 'chevron-back' : 'chevron-forward'}
-                  size={16}
-                  color={COLORS.accentDark}
-                />
-              </View>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* Seller Tip Banner */}
-        {isAuthenticated && (
-          <View testID="seller-tip-card" style={styles.tipCard}>
-            <View style={[styles.tipHeader, isRTL && styles.rowRTL]}>
-              <View style={styles.tipIconWrap}>
-                <Ionicons name="shield-checkmark" size={17} color={COLORS.accentDark} />
-              </View>
-              <Text style={[styles.tipTitle, isRTL && styles.textRTL]}>{t('sellerTipTitle')}</Text>
-            </View>
-            <Text style={[styles.tipDesc, isRTL && styles.textRTL]}>{t('sellerTipDesc')}</Text>
           </View>
         )}
 
@@ -415,140 +348,61 @@ export default function SellHomeScreen({ navigation }) {
           </TouchableOpacity>
         ))}
 
-        {/* SteedMarket Merchant Escrow & Protection Shield */}
-        <View testID="seller-merchant-shield" style={styles.merchantShieldCard}>
-          <View style={[styles.merchantShieldHeader, isRTL && styles.rowRTL]}>
-            <View style={styles.shieldIconWrap}>
-              <Ionicons name="shield-checkmark" size={20} color={COLORS.accent} />
-            </View>
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <Text style={[styles.merchantShieldTitle, isRTL && styles.textRTL]}>
-                {isArabic ? 'حماية بائعي ستيد ماركت والدفع الموثوق' : 'SteedMarket Merchant Protection & Escrow'}
-              </Text>
-              <Text style={[styles.merchantShieldSubtitle, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'منصة معتمدة لحماية مصالح الملاك والمربين في الخليج'
-                  : 'Certified trading ecosystem for Gulf breeders & horse owners'}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.shieldPillarsContainer}>
-            <View style={[styles.shieldPillarRow, isRTL && styles.rowRTL]}>
-              <Ionicons name="checkmark-circle" size={15} color={COLORS.accent} />
-              <Text style={[styles.shieldPillarText, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'وصول مباشر لكبار المشترين وملاك المرابط في الخليج'
-                  : 'Direct high-net-worth VIP buyer reach across UAE & GCC'}
-              </Text>
-            </View>
-            <View style={[styles.shieldPillarRow, isRTL && styles.rowRTL]}>
-              <Ionicons name="checkmark-circle" size={15} color={COLORS.accent} />
-              <Text style={[styles.shieldPillarText, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'بدون رسوم خفية أو عمولات مفاجئة للإعلانات الفردية'
-                  : 'Zero hidden listing fees for private equestrian sellers'}
-              </Text>
-            </View>
-            <View style={[styles.shieldPillarRow, isRTL && styles.rowRTL]}>
-              <Ionicons name="checkmark-circle" size={15} color={COLORS.accent} />
-              <Text style={[styles.shieldPillarText, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'توثيق الجواز الرقمي وخيار الدفع الآمن وحماية التفاوض'
-                  : 'Digital passport verification and secure offer negotiations'}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* VIP Merchant & Breeder WhatsApp Concierge */}
-        <View style={styles.conciergeCard}>
-          <View style={[styles.conciergeHeader, isRTL && styles.rowRTL]}>
-            <View style={styles.conciergeIconWrap}>
-              <Ionicons name="ribbon-outline" size={20} color={COLORS.accentDark} />
-            </View>
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <Text style={[styles.conciergeTitle, isRTL && styles.textRTL]}>
-                {isArabic ? 'مستشار مبيعات كبار الملاك والمرابط' : 'VIP Breeder & Stable Concierge'}
-              </Text>
-              <Text style={[styles.conciergeSubtitle, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'هل ترغب في إدراج مجموعة خيول خاصة أو توثيق خدمات مربطك؟'
-                  : 'Need assistance listing a private collection or stable facilities?'}
-              </Text>
-            </View>
-          </View>
-
+        {/* Direct Quick Action to Offers (Positioned at bottom after sell buttons) */}
+        {isAuthenticated && (
           <TouchableOpacity
-            testID="sell-merchant-concierge-btn"
-            style={[styles.conciergeBtn, isRTL && styles.rowRTL]}
-            onPress={handleConciergeWhatsApp}
-            activeOpacity={0.85}
+            testID="seller-action-offers-btn"
+            style={[styles.sellerActionOffersBtn, isRTL && styles.rowRTL]}
+            onPress={() => navigation.navigate('Offers')}
+            activeOpacity={0.82}
           >
-            <Ionicons name="logo-whatsapp" size={18} color={COLORS.white} />
-            <Text style={styles.conciergeBtnText}>
-              {isArabic ? 'محادثة مستشار المبيعات عبر واتساب' : 'Chat with Merchant Concierge'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* VIP Off-Market Consignment & Private Sourcing Card */}
-        <View testID="seller-offmarket-consignment-card" style={styles.offmarketCard}>
-          <View style={[styles.offmarketHeader, isRTL && styles.rowRTL]}>
-            <View style={styles.offmarketIconWrap}>
-              <Ionicons name="sparkles" size={20} color={COLORS.accent} />
-            </View>
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <View style={[styles.offmarketBadgeRow, isRTL && styles.rowRTL]}>
-                <View style={styles.offmarketBadgeDot} />
-                <Text style={styles.offmarketBadgeText}>
-                  {isArabic ? 'وساطة الصفقات المغلقة والخيول الملكية' : 'VIP OFF-MARKET CONSIGNMENT'}
+            <View style={[styles.sellerActionOffersLeft, isRTL && styles.rowRTL]}>
+              <View style={styles.sellerActionOffersIconWrap}>
+                <Ionicons name="pricetags-outline" size={16} color={COLORS.accentDark} />
+              </View>
+              <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+                <Text style={styles.sellerActionOffersTitle}>
+                  {isArabic ? 'مراجعة عروض الأسعار والمفاوضات' : 'Review Buyer Offers & Inquiries'}
+                </Text>
+                <Text style={styles.sellerActionOffersSub}>
+                  {isArabic
+                    ? 'متابعة العروض الرسمية المقدمة على خيلك ومقتنياتك'
+                    : 'Track formal bids and direct negotiation terms'}
                 </Text>
               </View>
-              <Text style={[styles.offmarketTitle, isRTL && styles.textRTL]}>
-                {isArabic ? 'صفقات الخيول الخاصة بدون إعلان عام' : 'Private & Confidential Equine Sourcing'}
-              </Text>
-              <Text style={[styles.offmarketSub, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'هل تمتلك خيول نخبة، فحول إنتاج عالمية، أو مرابط ترغب في تسويقها بسرية تامة؟ نوفر شبكة خاصة لكبار المشترين وملاك المرابط الخليجية.'
-                  : 'Selling champion pedigree bloodlines, breeding stallions, or private stables discreetly? Our VIP equine brokers manage confidential transactions with royal and institutional GCC buyers.'}
-              </Text>
             </View>
-          </View>
 
-          <View style={styles.offmarketPillarsList}>
-            <View style={[styles.offmarketPillarRow, isRTL && styles.rowRTL]}>
-              <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-              <Text style={[styles.offmarketPillarText, isRTL && styles.textRTL]}>
-                {isArabic ? 'سرية تامة وعقود عدم إفصاح رسمية معتمدة' : '100% confidential non-disclosure agreements (NDA)'}
-              </Text>
+            <View style={[styles.sellerActionOffersRight, isRTL && styles.rowRTL]}>
+              {actionableOffers > 0 && (
+                <View style={styles.offersCounterBadge}>
+                  <Text style={styles.offersCounterBadgeText}>
+                    {isArabic ? `${actionableOffers} جديد` : `${actionableOffers} new`}
+                  </Text>
+                </View>
+              )}
+              <Ionicons
+                name={isRTL ? 'chevron-back' : 'chevron-forward'}
+                size={16}
+                color={COLORS.accentDark}
+              />
             </View>
-            <View style={[styles.offmarketPillarRow, isRTL && styles.rowRTL]}>
-              <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-              <Text style={[styles.offmarketPillarText, isRTL && styles.textRTL]}>
-                {isArabic ? 'فحص مالي وتأهيل مسبق للمشترين قبل المعاينة' : 'Pre-qualified buyer screening & private stable visits'}
-              </Text>
-            </View>
-            <View style={[styles.offmarketPillarRow, isRTL && styles.rowRTL]}>
-              <Ionicons name="checkmark-circle" size={16} color="#10B981" />
-              <Text style={[styles.offmarketPillarText, isRTL && styles.textRTL]}>
-                {isArabic ? 'إشراف كامل على الضمان المصرفي والفحص البيطري الدولي' : 'Direct escrow protection & international veterinary transfer'}
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            testID="seller-offmarket-concierge-btn"
-            style={[styles.offmarketConsultBtn, isRTL && styles.rowRTL]}
-            onPress={handleConciergeWhatsApp}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-            <Text style={styles.offmarketConsultBtnText}>
-              {isArabic ? 'استشارة وسيط الصفقات الخاصة عبر واتساب' : 'Consult Private Equine Broker on WhatsApp'}
-            </Text>
           </TouchableOpacity>
-        </View>
+        )}
+
+        {/* Seller Tip Banner (Sell Faster with Verification at bottom after sell buttons) */}
+        {isAuthenticated && (
+          <View testID="seller-tip-card" style={styles.tipCard}>
+            <View style={[styles.tipHeader, isRTL && styles.rowRTL]}>
+              <View style={styles.tipIconWrap}>
+                <Ionicons name="shield-checkmark" size={17} color={COLORS.accentDark} />
+              </View>
+              <Text style={[styles.tipTitle, isRTL && styles.textRTL]}>{t('sellerTipTitle')}</Text>
+            </View>
+            <Text style={[styles.tipDesc, isRTL && styles.textRTL]}>{t('sellerTipDesc')}</Text>
+          </View>
+        )}
+
+
 
         {/* Unauthenticated Seller Value Proposition */}
         {!isAuthenticated && (
@@ -562,7 +416,7 @@ export default function SellHomeScreen({ navigation }) {
             <Text style={[styles.unauthDesc, isRTL && styles.textRTL]}>
               {isArabic
                 ? 'انضم إلى آلاف الملاك والمربين في الإمارات والخليج. احصل على تواصل مباشر عبر واتساب ودعم فحص بيطري موثق.'
-                : 'Join elite breeders and owners. Get direct buyer WhatsApp inquiries and verified buyer trust.'}
+                : 'Join elite breeders and owners. Get direct buyer inquiries and verified buyer trust.'}
             </Text>
             <TouchableOpacity
               testID="sell-signin-btn"

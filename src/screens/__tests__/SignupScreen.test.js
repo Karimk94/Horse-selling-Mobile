@@ -54,19 +54,14 @@ describe('SignupScreen', () => {
     expect(getByTestId('emirate-chip-dubai')).toBeTruthy();
   });
 
-  it('renders topBar concierge shortcut and bottom trust charter shield with concierge assistance', () => {
-    const { getByTestId } = render(
+  it('renders bottom trust charter shield and verifies concierge WhatsApp buttons are removed', () => {
+    const { getByTestId, queryByTestId } = render(
       <SignupScreen navigation={{ goBack: jest.fn() }} />
     );
 
-    expect(getByTestId('signup-concierge-support-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('signup-concierge-support-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-
     expect(getByTestId('signup-trust-shield')).toBeTruthy();
-    expect(getByTestId('signup-concierge-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('signup-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(queryByTestId('signup-concierge-support-btn')).toBeNull();
+    expect(queryByTestId('signup-concierge-btn')).toBeNull();
   });
 
   it('allows selecting role and emirate location chip', () => {

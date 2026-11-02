@@ -211,21 +211,6 @@ export default function FilterModal({ visible, onClose, onApply, initialFilters 
     }
   };
 
-  const handleConciergeInquiry = () => {
-    const criteria = [];
-    if (filters.breed) criteria.push(`Breed: ${filters.breed}`);
-    if (filters.discipline) criteria.push(`Discipline: ${filters.discipline}`);
-    if (filters.location || filters.q) criteria.push(`Location: ${filters.location || filters.q}`);
-    if (filters.min_price || filters.max_price) criteria.push(`Budget: ${filters.min_price || 0}-${filters.max_price || '+'} AED`);
-    const criteriaStr = criteria.length ? ` (${criteria.join(', ')})` : '';
-    const text = isRTL
-      ? `مرحباً وسيط ستيد ماركت الخاص، أود طلب بحث وتوريد خيل بمواصفات مخصصة${criteriaStr}.`
-      : `Hello SteedMarket Private Broker, I would like to request bespoke equine sourcing assistance${criteriaStr}.`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') res.catch(() => {});
-    } catch (e) {}
-  };
 
   const activeCount = useMemo(() => {
     return Object.values(filters).filter(
@@ -253,14 +238,6 @@ export default function FilterModal({ visible, onClose, onApply, initialFilters 
               <Text style={[styles.headerTitle, isRTL && styles.textRTL]}>{t('filters')}</Text>
             </View>
             <View style={[styles.headerActions, isRTL && styles.rowRTL]}>
-              <TouchableOpacity
-                testID="filter-header-hotline-btn"
-                onPress={handleConciergeInquiry}
-                style={styles.headerHotlineBtn}
-                accessibilityLabel="Concierge Hotline"
-              >
-                <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-              </TouchableOpacity>
               {activeCount > 0 && (
                 <TouchableOpacity
                   testID="filter-clear-all-btn"
@@ -286,38 +263,8 @@ export default function FilterModal({ visible, onClose, onApply, initialFilters 
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
           >
-            {/* VIP Bespoke Sourcing & Escrow Discovery Card */}
-            <View style={styles.conciergeCard} testID="filter-concierge-discovery-card">
-              <View style={[styles.conciergeCardHeader, isRTL && styles.rowRTL]}>
-                <View style={styles.conciergePulseDot} />
-                <Text style={styles.conciergeBadgeText}>
-                  {isRTL ? 'خدمة البحث والتوريد الخاص' : 'VIP BESPOKE EQUINE SOURCING'}
-                </Text>
-              </View>
-              <Text style={[styles.conciergeCardTitle, isRTL && styles.textRTL]}>
-                {isRTL
-                  ? 'لم تجد مواصفات خيلك المنشودة في القائمة؟'
-                  : "Can't find your exact pedigree or bloodline?"}
-              </Text>
-              <Text style={[styles.conciergeCardDesc, isRTL && styles.textRTL]}>
-                {isRTL
-                  ? 'يتولى كبار وسطاء ستيد ماركت البحث لك في الإسطبلات الخاصة والمزادات الخليجية والدولية'
-                  : 'SteedMarket private brokers will source directly from private GCC stables and international studs'}
-              </Text>
-              <TouchableOpacity
-                testID="filter-concierge-hotline-btn"
-                style={[styles.conciergeActionBtn, isRTL && styles.rowRTL]}
-                onPress={handleConciergeInquiry}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-                <Text style={styles.conciergeActionBtnText}>
-                  {isRTL ? 'استشارة الوسيط الخاص في واتساب' : 'Consult Private Broker on WhatsApp'}
-                </Text>
-              </TouchableOpacity>
-            </View>
 
-            {/* Save as Search Alert Banner (When user has active criteria) */}
+                                    {/* Save as Search Alert Banner (When user has active criteria) */}
             {activeCount > 0 && (
               <View style={styles.alertBanner} testID="filter-alert-banner">
                 <View style={[styles.alertHeader, isRTL && styles.rowRTL]}>
@@ -332,15 +279,15 @@ export default function FilterModal({ visible, onClose, onApply, initialFilters 
                 <TouchableOpacity
                   testID="filter-save-alert-btn"
                   style={[styles.saveAlertBtn, isRTL && styles.rowRTL]}
-                  activeOpacity={0.8}
                   onPress={handleSaveSearchAlert}
                   disabled={savingAlert}
+                  activeOpacity={0.85}
                 >
                   {savingAlert ? (
                     <ActivityIndicator size="small" color={COLORS.accentDark} />
                   ) : (
                     <>
-                      <Ionicons name="bookmark-outline" size={16} color={COLORS.accentDark} />
+                      <Ionicons name="bookmark-outline" size={15} color={COLORS.accentDark} />
                       <Text style={styles.saveAlertBtnText}>{t('saveSearchAlert')}</Text>
                     </>
                   )}
@@ -348,83 +295,26 @@ export default function FilterModal({ visible, onClose, onApply, initialFilters 
               </View>
             )}
 
-            {/* UAE Emirates Stabling Location Chips */}
+            {/* Quick Budget Presets */}
             <View style={styles.section}>
-              <View style={[styles.sectionTitleRow, isRTL && styles.rowRTL]}>
-                <Ionicons name="location-outline" size={16} color={COLORS.primary} />
-                <Text style={[styles.sectionTitle, isRTL && styles.textRTL]}>
-                  {isArabic ? 'إمارة الإسطبل' : 'Stabling Emirate / Region'}
-                </Text>
-              </View>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[styles.horizontalChipsRow, isRTL && styles.rowRTL]}
-              >
-                {UAE_EMIRATES.map((e) => {
-                  const isSelected =
-                    filters.q?.toLowerCase() === e.id.toLowerCase() ||
-                    filters.location?.toLowerCase().includes(e.id.toLowerCase());
-                  return (
-                    <TouchableOpacity
-                      key={e.id}
-                      testID={`filter-emirate-${e.id}`}
-                      style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() => {
-                        if (isSelected) {
-                          updateFilter('q', '');
-                          updateFilter('location', '');
-                        } else {
-                          updateFilter('q', e.id);
-                          updateFilter('location', e.en);
-                        }
-                      }}
-                    >
-                      <Ionicons
-                        name="location"
-                        size={12}
-                        color={isSelected ? COLORS.white : COLORS.accentDark}
-                        style={{ marginRight: 4 }}
-                      />
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                        {isArabic ? e.ar : e.en}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-
-            {/* Quick Budget Presets in AED */}
-            <View style={styles.section}>
-              <View style={[styles.sectionTitleRow, isRTL && styles.rowRTL]}>
-                <Ionicons name="pricetag-outline" size={16} color={COLORS.primary} />
-                <Text style={[styles.sectionTitle, isRTL && styles.textRTL]}>
-                  {t('budgetPresets')} ({t('currencyAed')})
-                </Text>
-              </View>
+              <Text style={[styles.sectionTitle, isRTL && styles.textRTL]}>
+                {t('budgetPresets') || (isArabic ? 'ميزانيات سريعة' : 'Quick Budget Presets')}
+              </Text>
               <View style={[styles.chipRow, isRTL && styles.rowRTL]}>
-                {BUDGET_PRESETS.map((b, idx) => {
-                  const isSelected =
-                    filters.min_price?.toString() === b.min &&
-                    filters.max_price?.toString() === b.max;
+                {BUDGET_PRESETS.map((p) => {
+                  const active =
+                    filters.min_price === p.min && filters.max_price === p.max;
                   return (
                     <TouchableOpacity
-                      key={b.label}
-                      testID={`filter-budget-${idx}`}
-                      style={[styles.chip, isSelected && styles.chipActive]}
+                      key={p.label}
+                      style={[styles.chip, active && styles.chipActive]}
                       onPress={() => {
-                        if (isSelected) {
-                          updateFilter('min_price', '');
-                          updateFilter('max_price', '');
-                        } else {
-                          updateFilter('min_price', b.min);
-                          updateFilter('max_price', b.max);
-                        }
+                        updateFilter('min_price', active ? '' : p.min);
+                        updateFilter('max_price', active ? '' : p.max);
                       }}
                     >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                        {b.label}
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                        {p.label}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -555,6 +445,33 @@ export default function FilterModal({ visible, onClose, onApply, initialFilters 
                     {isArabic ? 'بفيديو للحركة' : 'With Video'}
                   </Text>
                 </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* UAE Emirate & Stabling Region Chips */}
+            <View style={styles.section}>
+              <View style={[styles.sectionTitleRow, isRTL && styles.rowRTL]}>
+                <Ionicons name="location-outline" size={16} color={COLORS.primary} />
+                <Text style={[styles.sectionTitle, isRTL && styles.textRTL]}>
+                  {t('emirateFilter') || (isArabic ? 'إمارة الإسطبل' : 'UAE Emirate')}
+                </Text>
+              </View>
+              <View style={[styles.chipRow, isRTL && styles.rowRTL]}>
+                {UAE_EMIRATES.map((e) => {
+                  const active = filters.location === e.id;
+                  return (
+                    <TouchableOpacity
+                      key={e.id}
+                      testID={`filter-emirate-${e.id}`}
+                      style={[styles.chip, active && styles.chipActive]}
+                      onPress={() => { updateFilter('location', active ? '' : e.id); updateFilter('q', active ? '' : e.id); }}
+                    >
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                        {isArabic ? e.ar : e.en}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             </View>
 

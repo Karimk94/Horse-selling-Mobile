@@ -68,7 +68,7 @@ describe('AdminEditHorseScreen', () => {
 
   it('handles back button navigation', () => {
     const goBack = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditHorseScreen
         navigation={{ goBack }}
         route={{ params: { horse: mockHorse } }}
@@ -98,7 +98,7 @@ describe('AdminEditHorseScreen', () => {
   });
 
   it('switches gender when tapping gender chips', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditHorseScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { horse: mockHorse } }}
@@ -119,7 +119,7 @@ describe('AdminEditHorseScreen', () => {
   });
 
   it('updates discipline and location using quick selection chips', () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditHorseScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { horse: mockHorse } }}
@@ -134,7 +134,7 @@ describe('AdminEditHorseScreen', () => {
   });
 
   it('toggles veterinary inspection status', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditHorseScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { horse: mockHorse } }}
@@ -188,7 +188,7 @@ describe('AdminEditHorseScreen', () => {
 
   it('submits updated horse listing data and navigates back', async () => {
     const goBack = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditHorseScreen
         navigation={{ goBack }}
         route={{ params: { horse: mockHorse } }}
@@ -218,22 +218,18 @@ describe('AdminEditHorseScreen', () => {
   });
 
   it('renders executive header hotline and equine pedigree integrity shield with registrar consultation', () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminEditHorseScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { horse: mockHorse } }}
       />
     );
 
-    // Header hotline button
-    expect(getByTestId('admin-edit-horse-hotline-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('admin-edit-horse-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    // Header hotline button is removed
+    expect(queryByTestId('admin-edit-horse-hotline-btn')).toBeNull();
 
-    // Equine pedigree integrity shield card & registrar consultation button
+    // Equine pedigree integrity shield card is rendered, consultation button removed
     expect(getByTestId('admin-horse-integrity-shield')).toBeTruthy();
-    expect(getByTestId('admin-horse-registrar-consult-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('admin-horse-registrar-consult-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(queryByTestId('admin-horse-registrar-consult-btn')).toBeNull();
   });
 });

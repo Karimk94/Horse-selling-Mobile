@@ -26,29 +26,6 @@ export default function DetailActionBar({
 
   if (!actions || actions.length === 0) return null;
 
-  const handleConcierge = () => {
-    if (onConciergePress) {
-      onConciergePress();
-      return;
-    }
-    const defaultText =
-      conciergeInquiryText ||
-      (isRTL
-        ? `مرحباً ستيد ماركت، أود الاستفسار من الوسيط المعتمد بخصوص ${
-            title ? `"${title}"` : 'هذا الإعلان'
-          } وتفاصيل الضمان وخدمة الدفع الآمن.`
-        : `Hello SteedMarket Concierge, I would like to consult an accredited broker regarding ${
-            title ? `"${title}"` : 'this listing'
-          } and inquire about escrow protection.`);
-    try {
-      const res = Linking.openURL(
-        `https://wa.me/971500000000?text=${encodeURIComponent(defaultText)}`
-      );
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   return (
     <View
@@ -78,18 +55,7 @@ export default function DetailActionBar({
             </Text>
           </View>
 
-          <TouchableOpacity
-            testID="detail-action-concierge-btn"
-            style={[styles.conciergeBtn, isRTL && styles.rowRTL]}
-            activeOpacity={0.8}
-            onPress={handleConcierge}
-            accessibilityLabel="VIP Concierge Escrow"
-          >
-            <Ionicons name="logo-whatsapp" size={13} color="#25D366" />
-            <Text style={styles.conciergeBtnText}>
-              {isRTL ? 'الوسيط المعتمد' : 'Concierge'}
-            </Text>
-          </TouchableOpacity>
+          
         </View>
       )}
 

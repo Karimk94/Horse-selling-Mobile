@@ -127,25 +127,6 @@ describe('CategoryPicker', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('renders VIP catalog badge and triggers WhatsApp hotline on press', () => {
-    const { getByText, getByTestId } = render(
-      <CategoryPicker
-        visible={true}
-        onClose={jest.fn()}
-        onSelectCategory={jest.fn()}
-        currentLanguage="en"
-      />
-    );
-
-    expect(getByText('VIP ACCREDITED EQUINE CATALOG')).toBeTruthy();
-    const hotlineBtn = getByTestId('category-picker-hotline-btn');
-    expect(hotlineBtn).toBeTruthy();
-
-    fireEvent.press(hotlineBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining('wa.me/971500000000')
-    );
-  });
 
   it('renders GCC taxonomy protocol shield card in list header', () => {
     const { getByTestId, getByText } = render(
@@ -162,28 +143,4 @@ describe('CategoryPicker', () => {
     expect(getByText('Equine Taxonomy & Catalog Standards')).toBeTruthy();
   });
 
-  it('shows custom category request button on empty state and opens WhatsApp with query', () => {
-    const { getByPlaceholderText, getByTestId } = render(
-      <CategoryPicker
-        visible={true}
-        onClose={jest.fn()}
-        onSelectCategory={jest.fn()}
-        currentLanguage="en"
-      />
-    );
-
-    const searchInput = getByPlaceholderText('Search categories...');
-    fireEvent.changeText(searchInput, 'Custom Titanium Horseshoe');
-
-    const emptyBtn = getByTestId('category-empty-concierge-btn');
-    expect(emptyBtn).toBeTruthy();
-
-    fireEvent.press(emptyBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining('wa.me/971500000000')
-    );
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining(encodeURIComponent('Custom Titanium Horseshoe'))
-    );
-  });
 });

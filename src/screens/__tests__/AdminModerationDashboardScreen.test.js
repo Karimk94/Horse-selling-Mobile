@@ -66,7 +66,7 @@ describe('AdminModerationDashboardScreen', () => {
 
   it('handles back button navigation', async () => {
     const goBack = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminModerationDashboardScreen navigation={{ goBack }} route={{ params: {} }} />
     );
 
@@ -75,7 +75,7 @@ describe('AdminModerationDashboardScreen', () => {
   });
 
   it('allows tab switching between verticals and status filters', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminModerationDashboardScreen navigation={{ navigate: jest.fn() }} route={{ params: {} }} />
     );
 
@@ -91,7 +91,7 @@ describe('AdminModerationDashboardScreen', () => {
   });
 
   it('opens reject modal and populates quick reason chip', async () => {
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <AdminModerationDashboardScreen navigation={{ navigate: jest.fn() }} route={{ params: {} }} />
     );
 
@@ -110,23 +110,19 @@ describe('AdminModerationDashboardScreen', () => {
     expect(getByTestId('reject-reason-input').props.value).toContain('Low photo quality or resolution');
   });
 
-  it('renders quality & accreditation standards shield and triggers lead moderator hotline and escalation', async () => {
-    const { getByTestId } = render(
+  it('verifies quality & accreditation standards shield is removed and hotline buttons are removed', async () => {
+    const { queryByTestId } = render(
       <AdminModerationDashboardScreen navigation={{ navigate: jest.fn() }} route={{ params: {} }} />
     );
 
-    // Header hotline button
+    // Header hotline button is removed
     await waitFor(() => {
-      expect(getByTestId('admin-moderation-header-concierge-btn')).toBeTruthy();
+      expect(queryByTestId('admin-moderation-header-concierge-btn')).toBeNull();
     });
-    fireEvent.press(getByTestId('admin-moderation-header-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
 
-    // Shield card and escalation button
-    expect(getByTestId('moderation-standards-shield')).toBeTruthy();
-    expect(getByTestId('moderation-escalation-concierge-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('moderation-escalation-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    // Shield card is removed per admin requirements, escalation button removed
+    expect(queryByTestId('moderation-standards-shield')).toBeNull();
+    expect(queryByTestId('moderation-escalation-concierge-btn')).toBeNull();
   });
 });
 

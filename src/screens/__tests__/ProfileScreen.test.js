@@ -121,7 +121,7 @@ describe('ProfileScreen Arabic settings layout and VIP features', () => {
     expect(screen.getByText('supportConciergeTitle')).toBeTruthy();
 
     fireEvent.press(screen.getByText('supportConciergeTitle'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971509689996'));
   });
 
   it('renders guest welcoming card and navigates to signin/signup when unauthenticated', () => {
@@ -153,7 +153,7 @@ describe('ProfileScreen Arabic settings layout and VIP features', () => {
     // Header support concierge
     const headerSupportBtn = screen.getByTestId('profile-header-support-btn');
     fireEvent.press(headerSupportBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971509689996'));
 
     // Edit profile button toggles edit inputs
     const editBtn = screen.getByTestId('profile-edit-btn');
@@ -176,7 +176,7 @@ describe('ProfileScreen Arabic settings layout and VIP features', () => {
     const guestHeaderBtn = screen.getByTestId('profile-guest-header-support-btn');
     expect(guestHeaderBtn).toBeTruthy();
     fireEvent.press(guestHeaderBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971509689996'));
   });
 
   it('renders SteedMarket VIP Equestrian Identity & Escrow Protection Shield card and triggers WhatsApp consultation from shield button', async () => {
@@ -192,7 +192,7 @@ describe('ProfileScreen Arabic settings layout and VIP features', () => {
 
     const shieldBtn = screen.getByTestId('profile-shield-concierge-btn');
     fireEvent.press(shieldBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971509689996'));
   });
 
   it('renders Admin Cockpit tile in hub grid when user role is admin and navigates on press', async () => {

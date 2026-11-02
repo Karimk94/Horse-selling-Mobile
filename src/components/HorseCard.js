@@ -97,21 +97,6 @@ export default function HorseCard({ horse, onPress, onFavorite, isFavorited }) {
       ? t('sold')
       : horse?.status;
 
-  const handleQuickInquiry = (e) => {
-    e?.stopPropagation?.();
-    const isArabic = isRTL;
-    const horseTitle = horse?.title || 'Horse Listing';
-    const priceStr = displayPrice != null ? `${displayPrice.toLocaleString()} AED` : '';
-    const text = isArabic
-      ? `مرحباً وسيط ستيد ماركت، أود الاستفسار مباشرة عن الخيل "${horseTitle}" ${priceStr ? `(السعر: ${priceStr})` : ''}`
-      : `Hello SteedMarket Concierge, I would like to inquire directly about "${horseTitle}" ${priceStr ? `(Price: ${priceStr})` : ''}`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (err) {}
-  };
 
   return (
     <Animated.View style={[styles.container, { transform: [{ scale: scaleAnim }] }]}>
@@ -339,19 +324,6 @@ export default function HorseCard({ horse, onPress, onFavorite, isFavorited }) {
                   </View>
                 )}
               </View>
-
-              <TouchableOpacity
-                testID="horse-card-quick-inquiry-btn"
-                style={[styles.quickInquiryBtn, isRTL && styles.rowRTL]}
-                onPress={handleQuickInquiry}
-                activeOpacity={0.8}
-                accessibilityLabel="Quick WhatsApp Inquiry"
-              >
-                <Ionicons name="logo-whatsapp" size={13} color="#25D366" />
-                <Text style={styles.quickInquiryText}>
-                  {isRTL ? 'استفسار سريع' : 'Quick Inquiry'}
-                </Text>
-              </TouchableOpacity>
             </View>
           </View>
         </TouchableOpacity>

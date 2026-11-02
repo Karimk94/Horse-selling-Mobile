@@ -30,18 +30,6 @@ export default function LoginScreen({ navigation }) {
   const [loginError, setLoginError] = useState('');
   const toast = useToast();
 
-  const handleConciergeInquiry = () => {
-    const isArabic = language === 'ar';
-    const text = isArabic
-      ? 'مرحباً، أود الحصول على مساعدة بخصوص تسجيل الدخول أو الانضمام إلى ستيد ماركت.'
-      : 'Hello SteedMarket Concierge, I need assistance logging in or joining the equestrian marketplace.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -138,16 +126,7 @@ export default function LoginScreen({ navigation }) {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                testID="login-concierge-support-btn"
-                style={styles.conciergeHeaderBtn}
-                onPress={handleConciergeInquiry}
-                activeOpacity={0.8}
-                accessibilityLabel="WhatsApp Concierge"
-              >
-                <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-              </TouchableOpacity>
-            </View>
+              </View>
           </View>
 
           {/* Luxury Brand Area */}
@@ -344,19 +323,6 @@ export default function LoginScreen({ navigation }) {
                 </Text>
               </View>
             </View>
-
-            {/* 1-Tap Concierge Action */}
-            <TouchableOpacity
-              testID="login-concierge-btn"
-              style={[styles.shieldConciergeBtn, isRTL && styles.rowRTL]}
-              onPress={handleConciergeInquiry}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-              <Text style={styles.shieldConciergeBtnText}>
-                {language === 'ar' ? 'استشارة المساعد الخاص للتسجيل والدخول' : 'VIP Member Concierge Assistance'}
-              </Text>
-            </TouchableOpacity>
           </View>
         </Animated.View>
       </ScrollView>

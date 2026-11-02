@@ -136,26 +136,6 @@ export default function CreateEquipmentScreen({ navigation, route, initialValues
     setLocationResults([]);
   };
 
-  const handleConciergeInquiry = () => {
-    const query = isArabic
-      ? 'مرحباً، أود المساعدة في تصوير وتقييم مستلزمات الخيل الخاصة بي لعرضها في سوق SteedMarket.'
-      : 'Hello, I would like concierge assistance with tack valuation, authentication, and listing on SteedMarket.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(query)}`;
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handleTackSpecialistConcierge = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود استشارة خبير مستلزمات وسروج معتمد بخصوص المقاس الدقيق وملاءمة ظهر الخيل لعرض السرج في المنصة.'
-      : 'Hello SteedMarket, I would like to consult a certified tack & saddle fit specialist regarding sizing measurements and gullet fit for my listing.';
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
 
   const handleSubmit = async () => {
@@ -252,16 +232,7 @@ export default function CreateEquipmentScreen({ navigation, route, initialValues
                 {isArabic ? 'سروج، لجام، أدوات عناية وتدريب' : 'Saddles, bridles, pads, care & gear'}
               </Text>
             </View>
-            <TouchableOpacity
-              testID="create-equipment-header-concierge-btn"
-              style={styles.headerConciergeBtn}
-              onPress={handleConciergeInquiry}
-              accessibilityRole="button"
-              accessibilityLabel="WhatsApp Concierge"
-            >
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </TouchableOpacity>
-          </View>
+            </View>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -287,22 +258,6 @@ export default function CreateEquipmentScreen({ navigation, route, initialValues
               <Text style={styles.tipDesc}>{t('equipmentTipsDesc')}</Text>
             </View>
           </View>
-
-          {/* 1-Tap Tack Specialist Sizing & Measurement Concierge */}
-          <TouchableOpacity
-            testID="seller-tack-specialist-btn"
-            style={[styles.tackSpecialistBtn, isRTL && styles.rowRTL]}
-            onPress={handleTackSpecialistConcierge}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="sparkles" size={16} color="#B45309" />
-            <Text style={[styles.tackSpecialistBtnText, isRTL && styles.textRTL]}>
-              {isArabic
-                ? 'استشارة خبير قياسات وملاءمة السروج عبر واتساب'
-                : 'Consult Tack & Saddle Fit Specialist via WhatsApp'}
-            </Text>
-            <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-          </TouchableOpacity>
 
           {/* Title */}
           <View style={styles.inputGroup}>
@@ -588,17 +543,7 @@ export default function CreateEquipmentScreen({ navigation, route, initialValues
               </View>
             </View>
 
-            <TouchableOpacity
-              testID="create-tack-concierge-btn"
-              style={[styles.conciergeConsultBtn, isRTL && styles.rowRTL]}
-              onPress={handleConciergeInquiry}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-              <Text style={styles.conciergeConsultBtnText}>
-                {isArabic ? 'مستشار توثيق المستلزمات عبر واتساب' : 'VIP Tack Concierge on WhatsApp'}
-              </Text>
-            </TouchableOpacity>
+            
           </View>
 
           {/* Submit Button */}

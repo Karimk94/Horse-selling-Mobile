@@ -129,17 +129,15 @@ describe('SavedAlertsScreen', () => {
     });
   });
 
-  it('renders VIP Equine Match Concierge hero card with active agent and unread match stats', async () => {
+  it('verifies SteedMarket Equine Match Concierge section is removed', async () => {
     const screen = render(<SavedAlertsScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />);
 
     await waitFor(() => {
-      expect(screen.getByText('alertConciergeTitle')).toBeTruthy();
-      expect(screen.getByText('1 activeAlertAgents')).toBeTruthy();
-      expect(screen.getByText('1 newMatchesFound')).toBeTruthy();
-      expect(screen.getByTestId('alerts-metric-active-agents')).toBeTruthy();
-      expect(screen.getByTestId('alerts-metric-unread-matches')).toBeTruthy();
-      expect(screen.getByTestId('alerts-metric-total-matches')).toBeTruthy();
-      expect(screen.getByTestId('alerts-metric-radar-status')).toBeTruthy();
+      expect(screen.queryByText('alertConciergeTitle')).toBeNull();
+      expect(screen.queryByTestId('alerts-metric-active-agents')).toBeNull();
+      expect(screen.queryByTestId('alerts-metric-unread-matches')).toBeNull();
+      expect(screen.queryByTestId('alerts-metric-total-matches')).toBeNull();
+      expect(screen.queryByTestId('alerts-metric-radar-status')).toBeNull();
     });
   });
 
@@ -211,7 +209,7 @@ describe('SavedAlertsScreen', () => {
     );
   });
 
-  it('handles luxury header navigation, refresh, and WhatsApp concierge shortcut', async () => {
+  it('handles luxury header navigation, refresh, and verifies WhatsApp concierge shortcut is removed', async () => {
     const goBack = jest.fn();
     const screen = render(<SavedAlertsScreen navigation={{ goBack, navigate: jest.fn() }} />);
 
@@ -219,8 +217,8 @@ describe('SavedAlertsScreen', () => {
       expect(screen.getByTestId('saved-alerts-vip-badge')).toBeTruthy();
       expect(screen.getByTestId('alerts-back-button')).toBeTruthy();
       expect(screen.getByTestId('alerts-header-refresh-btn')).toBeTruthy();
-      expect(screen.getByTestId('alerts-header-concierge-btn')).toBeTruthy();
-      expect(screen.getByTestId('saved-alerts-header-concierge-btn')).toBeTruthy();
+      expect(screen.queryByTestId('alerts-header-concierge-btn')).toBeNull();
+      expect(screen.queryByTestId('saved-alerts-header-concierge-btn')).toBeNull();
     });
 
     fireEvent.press(screen.getByTestId('alerts-back-button'));
@@ -230,21 +228,14 @@ describe('SavedAlertsScreen', () => {
     await waitFor(() => {
       expect(apiService.getSavedSearches).toHaveBeenCalledTimes(2);
     });
-
-    fireEvent.press(screen.getByTestId('saved-alerts-header-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
   });
 
-  it('renders VIP Pedigree Scout card and triggers WhatsApp consultation', async () => {
+  it('verifies VIP Pedigree Scout WhatsApp consultation button is removed', async () => {
     const screen = render(<SavedAlertsScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('alerts-scout-card')).toBeTruthy();
-      expect(screen.getByTestId('alerts-scout-whatsapp-btn')).toBeTruthy();
+      expect(screen.queryByTestId('alerts-scout-whatsapp-btn')).toBeNull();
     });
-
-    fireEvent.press(screen.getByTestId('alerts-scout-whatsapp-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
   });
 
   it('switches radar domain scope and navigates to target modules', async () => {
@@ -286,7 +277,7 @@ describe('SavedAlertsScreen', () => {
       expect(screen.getByTestId('alerts-saved-empty')).toBeTruthy();
       expect(screen.getByTestId('alerts-empty-browse-btn')).toBeTruthy();
       expect(screen.getByTestId('alerts-empty-create-btn')).toBeTruthy();
-      expect(screen.getByTestId('saved-alerts-empty-concierge-btn')).toBeTruthy();
+      expect(screen.queryByTestId('saved-alerts-empty-concierge-btn')).toBeNull();
     });
 
     fireEvent.press(screen.getByTestId('alerts-empty-browse-btn'));
@@ -298,8 +289,7 @@ describe('SavedAlertsScreen', () => {
     fireEvent.press(screen.getByTestId('alerts-empty-create-btn'));
     expect(screen.getByText('quickDisciplinePresets')).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId('saved-alerts-empty-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+
   });
 });
 

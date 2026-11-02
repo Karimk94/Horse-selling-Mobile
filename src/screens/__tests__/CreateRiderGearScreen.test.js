@@ -29,7 +29,7 @@ describe('CreateRiderGearScreen', () => {
   });
 
   it('renders listing strength score, tips, and input fields', () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId, queryByTestId } = render(
       <CreateRiderGearScreen navigation={{ goBack: jest.fn() }} route={{ params: {} }} />
     );
 
@@ -37,10 +37,10 @@ describe('CreateRiderGearScreen', () => {
     expect(getByText('sellerTipsTitle')).toBeTruthy();
     expect(getByTestId('create-ridergear-vip-badge')).toBeTruthy();
     expect(getByTestId('create-ridergear-back-button')).toBeTruthy();
-    expect(getByTestId('create-ridergear-header-concierge-btn')).toBeTruthy();
-    expect(getByTestId('seller-rider-safety-btn')).toBeTruthy();
+    expect(queryByTestId('create-ridergear-header-concierge-btn')).toBeNull();
+    expect(queryByTestId('seller-rider-safety-btn')).toBeNull();
     expect(getByTestId('seller-ridergear-escrow-shield')).toBeTruthy();
-    expect(getByTestId('create-ridergear-concierge-btn')).toBeTruthy();
+    expect(queryByTestId('create-ridergear-concierge-btn')).toBeNull();
   });
 
   it('handles back button navigation and gender selection', () => {
@@ -57,19 +57,14 @@ describe('CreateRiderGearScreen', () => {
     fireEvent.press(womenChip);
   });
 
-  it('opens WhatsApp concierge from header button, safety specialist button, and escrow shield button', () => {
-    const { getByTestId } = render(
+  it('verifies WhatsApp concierge buttons are removed from header, safety specialist, and escrow shield', () => {
+    const { queryByTestId } = render(
       <CreateRiderGearScreen navigation={{ goBack: jest.fn() }} route={{ params: {} }} />
     );
 
-    fireEvent.press(getByTestId('create-ridergear-header-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('seller-rider-safety-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('create-ridergear-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledTimes(3);
+    expect(queryByTestId('create-ridergear-header-concierge-btn')).toBeNull();
+    expect(queryByTestId('seller-rider-safety-btn')).toBeNull();
+    expect(queryByTestId('create-ridergear-concierge-btn')).toBeNull();
   });
 
   it('allows condition and gender selection and submits rider gear listing', async () => {

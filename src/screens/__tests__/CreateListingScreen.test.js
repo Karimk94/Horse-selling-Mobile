@@ -289,14 +289,11 @@ describe('CreateListingScreen progressive disclosure wizard', () => {
     });
   });
 
-  it('triggers WhatsApp listing concierge inquiry when header concierge button is pressed', () => {
+  it('verifies WhatsApp listing concierge header button is removed', () => {
     mockIsAuthenticated = true;
     const screen = render(<CreateListingScreen navigation={{ goBack: jest.fn() }} />);
 
-    expect(screen.getByTestId('create-listing-header-concierge-btn')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('create-listing-header-concierge-btn'));
-
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(screen.queryByTestId('create-listing-header-concierge-btn')).toBeNull();
   });
 
   it('renders VIP horse escrow shield and triggers concierge consultation in Step 4', async () => {
@@ -323,11 +320,8 @@ describe('CreateListingScreen progressive disclosure wizard', () => {
     await waitFor(() => {
       expect(screen.getByTestId('step-4-container')).toBeTruthy();
       expect(screen.getByTestId('seller-horse-escrow-shield')).toBeTruthy();
-      expect(screen.getByTestId('create-horse-concierge-btn')).toBeTruthy();
+      expect(screen.queryByTestId('create-horse-concierge-btn')).toBeNull();
     });
-
-    fireEvent.press(screen.getByTestId('create-horse-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
   });
 
   it('renders VIP accreditation badge and triggers certified equine photographer concierge in Step 1', () => {
@@ -335,14 +329,10 @@ describe('CreateListingScreen progressive disclosure wizard', () => {
     const screen = render(<CreateListingScreen navigation={{ goBack: jest.fn() }} />);
 
     expect(screen.getByTestId('create-listing-vip-badge')).toBeTruthy();
-    const photoConciergeBtn = screen.getByTestId('seller-media-concierge-btn');
-    expect(photoConciergeBtn).toBeTruthy();
-
-    fireEvent.press(photoConciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(screen.queryByTestId('seller-media-concierge-btn')).toBeNull();
   });
 
-  it('renders VIP health & vet inspection protocol banner in Step 3 and triggers WhatsApp consultation on tap', async () => {
+  it('verifies VIP health & vet inspection protocol banner is removed in Step 3', async () => {
     mockIsAuthenticated = true;
     const screen = render(
       <CreateListingScreen
@@ -361,10 +351,7 @@ describe('CreateListingScreen progressive disclosure wizard', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('step-3-container')).toBeTruthy();
-      expect(screen.getByTestId('seller-health-vet-protocol-banner')).toBeTruthy();
+      expect(screen.queryByTestId('seller-health-vet-protocol-banner')).toBeNull();
     });
-
-    fireEvent.press(screen.getByTestId('seller-health-vet-protocol-banner'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
   });
 });

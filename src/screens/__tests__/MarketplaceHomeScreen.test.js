@@ -63,22 +63,6 @@ describe('MarketplaceHomeScreen', () => {
     expect(navigate).toHaveBeenCalledWith('HomeMain');
   });
 
-  it('opens horse creation from the Browse plus menu', async () => {
-    const navigate = jest.fn();
-    const screen = render(
-      <MarketplaceHomeScreen navigation={{ navigate }} route={{ params: { language: 'en' } }} />
-    );
-
-    fireEvent.press(screen.getByTestId('marketplace-create-button'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Add a Horse Listing')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('marketplace-create-horse-option'));
-    expect(navigate).toHaveBeenCalledWith('CreateListingMain');
-  });
-
   it('renders quick category shortcuts and navigates on tap', async () => {
     const navigate = jest.fn();
     const screen = render(
@@ -87,28 +71,38 @@ describe('MarketplaceHomeScreen', () => {
 
     await waitFor(() => {
       expect(screen.getByText('quickCategorySaddles')).toBeTruthy();
-      expect(screen.getByText('conciergeBannerTitle')).toBeTruthy();
-      expect(screen.getByText('marketplaceProtectionTitle')).toBeTruthy();
+      expect(screen.queryByText('conciergeBannerTitle')).toBeNull();
+      expect(screen.queryByText('marketplaceProtectionTitle')).toBeNull();
     });
 
     fireEvent.press(screen.getByText('quickCategorySaddles'));
     expect(navigate).toHaveBeenCalledWith('EquipmentListScreen', { searchQuery: 'Saddle' });
   });
 
-  it('triggers concierge chat via WhatsApp link when pressed', async () => {
-    const { Linking } = require('react-native');
-    const openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
+  it('ensures concierge chat banner and marketplace guarantee sections are removed', async () => {
     const screen = render(
       <MarketplaceHomeScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
     );
 
     await waitFor(() => {
-      expect(screen.getByText('chatWithConcierge')).toBeTruthy();
+      expect(screen.queryByText('chatWithConcierge')).toBeNull();
+      expect(screen.queryByTestId('marketplace-concierge-chat-btn')).toBeNull();
+      expect(screen.queryByTestId('marketplace-trust-escrow-btn')).toBeNull();
     });
+  });
 
-    fireEvent.press(screen.getByText('chatWithConcierge'));
-    expect(openURLSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+  it('ensures redundant WhatsApp, message, and post buttons are removed from Browse header and screen', async () => {
+    const screen = render(
+      <MarketplaceHomeScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('SteedMarket')).toBeTruthy();
+      expect(screen.queryByTestId('marketplace-header-hotline-btn')).toBeNull();
+      expect(screen.queryByTestId('marketplace-header-offers-btn')).toBeNull();
+      expect(screen.queryByTestId('marketplace-header-create-btn')).toBeNull();
+      expect(screen.queryByTestId('marketplace-create-button')).toBeNull();
+    });
   });
 
   it('handles search input clearing and search submission', async () => {
@@ -132,20 +126,6 @@ describe('MarketplaceHomeScreen', () => {
     expect(navigate).toHaveBeenCalledWith('HomeMain', { searchQuery: 'Warmblood' });
   });
 
-  it('navigates to OffersScreen from the header offers button', async () => {
-    const navigate = jest.fn();
-    const screen = render(
-      <MarketplaceHomeScreen navigation={{ navigate }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('marketplace-header-offers-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('marketplace-header-offers-btn'));
-    expect(navigate).toHaveBeenCalledWith('OffersScreen');
-  });
-
   it('switches search domain scope and navigates to the scoped module', async () => {
     const navigate = jest.fn();
     const screen = render(
@@ -164,26 +144,6 @@ describe('MarketplaceHomeScreen', () => {
     fireEvent.changeText(input, 'Saddle');
     fireEvent.press(screen.getByTestId('marketplace-search-submit-btn'));
     expect(navigate).toHaveBeenCalledWith('EquipmentListScreen', { searchQuery: 'Saddle' });
-  });
-
-  it('opens creation modal from header create button and navigates to equipment creation', async () => {
-    const navigate = jest.fn();
-    const screen = render(
-      <MarketplaceHomeScreen navigation={{ navigate }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('marketplace-header-create-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('marketplace-header-create-btn'));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('marketplace-create-equipment-option')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('marketplace-create-equipment-option'));
-    expect(navigate).toHaveBeenCalledWith('CreateEquipmentScreen');
   });
 
   it('navigates via See All buttons for equipment, rider gear, and services', async () => {
@@ -206,38 +166,5 @@ describe('MarketplaceHomeScreen', () => {
 
     fireEvent.press(screen.getByTestId('see-all-services-btn'));
     expect(navigate).toHaveBeenCalledWith('ServiceListScreen');
-  });
-
-  it('triggers concierge hotline from header button when pressed', async () => {
-    const { Linking } = require('react-native');
-    const openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const screen = render(
-      <MarketplaceHomeScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('marketplace-header-hotline-btn')).toBeTruthy();
-      expect(screen.getByTestId('brand-logo-vip-badge')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('marketplace-header-hotline-btn'));
-    expect(openURLSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-  });
-
-  it('triggers escrow consultation from trust section button when pressed', async () => {
-    const { Linking } = require('react-native');
-    const openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const screen = render(
-      <MarketplaceHomeScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('marketplace-trust-escrow-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('marketplace-trust-escrow-btn'));
-    expect(openURLSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
   });
 });

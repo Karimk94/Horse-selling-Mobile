@@ -49,19 +49,14 @@ describe('LoginScreen', () => {
     expect(getByText('authTrustUae')).toBeTruthy();
   });
 
-  it('renders topBar concierge shortcut and bottom trust shield with concierge assistance', () => {
-    const { getByTestId } = render(
+  it('renders bottom trust shield and verifies concierge WhatsApp buttons are removed', () => {
+    const { getByTestId, queryByTestId } = render(
       <LoginScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />
     );
 
-    expect(getByTestId('login-concierge-support-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('login-concierge-support-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-
     expect(getByTestId('login-trust-shield')).toBeTruthy();
-    expect(getByTestId('login-concierge-btn')).toBeTruthy();
-    fireEvent.press(getByTestId('login-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(queryByTestId('login-concierge-support-btn')).toBeNull();
+    expect(queryByTestId('login-concierge-btn')).toBeNull();
   });
 
   it('handles top dismiss modal button click', () => {

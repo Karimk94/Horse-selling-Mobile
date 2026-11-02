@@ -21,7 +21,7 @@ import SellerInfoCard from '../components/SellerInfoCard';
 import DetailActionBar from '../components/DetailActionBar';
 import BrandMark from '../components/BrandMark';
 import { COLORS, SPACING, RADIUS, FONTS, SHADOWS } from '../config/theme';
-import { toTelephoneNumber, toWhatsAppNumber } from '../utils/phoneNumbers';
+import { toTelephoneNumber } from '../utils/phoneNumbers';
 
 const { width } = Dimensions.get('window');
 
@@ -70,20 +70,6 @@ export default function RiderGearDetailScreen({ route, navigation }) {
     }
   };
 
-  const handleWhatsApp = () => {
-    const phone = item?.owner?.phone_number || item?.owner?.profile?.phone_number;
-    if (phone) {
-      const cleanPhone = toWhatsAppNumber(phone);
-      const msg = encodeURIComponent(
-        isArabic
-          ? `مرحباً، أود الاستفسار عن إعلان مستلزمات الفارس: ${item.title}`
-          : `Hello, I am inquiring about your rider gear listing: ${item.title}`
-      );
-      Linking.openURL(`https://wa.me/${cleanPhone}?text=${msg}`);
-    } else {
-      Alert.alert(t('error') || 'Error', isArabic ? 'رقم الهاتف غير متوفر.' : 'Phone number not available.');
-    }
-  };
 
   const handleShare = async () => {
     if (!item) return;
@@ -101,85 +87,9 @@ export default function RiderGearDetailScreen({ route, navigation }) {
     }
   };
 
-  const handlePassportShareWhatsApp = () => {
-    if (!item) return;
-    const priceText = item.price ? `${Number(item.price).toLocaleString()} AED` : 'POA';
-    const text = isArabic
-      ? `🏇 *جواز توثيق أزياء ومستلزمات الفارس - ستيد ماركت*\n*المنتج:* ${item.title}\n*العلامة:* ${item.brand || 'معتمدة'}\n*السعر:* ${priceText}\n*الموقع:* ${item.location_text || 'الإمارات'}\n*رقم التوثيق:* #SM-GEAR-${String(item.id).slice(0, 6).toUpperCase()}\nhttps://steedmarket.ae/rider-gear/${item.id}`
-      : `🏇 *SteedMarket Rider Apparel Authentication Card*\n*Item:* ${item.title}\n*Brand:* ${item.brand || 'Verified'}\n*Price:* ${priceText}\n*Location:* ${item.location_text || 'UAE'}\n*Serial:* #SM-GEAR-${String(item.id).slice(0, 6).toUpperCase()}\nhttps://steedmarket.ae/rider-gear/${item.id}`;
-    Linking.openURL(`whatsapp://send?text=${encodeURIComponent(text)}`);
-  };
 
-  const handleRiderSafetyHotline = () => {
-    const text = isArabic
-      ? `مرحباً أخصائي سلامة ومقاسات ستيد ماركت، أود الاستفسار عن معايير الأمان ومقاسات وتنسيق الشراء لإعلان "${item.title}" (كود: #SM-GEAR-${String(item.id).slice(0, 6).toUpperCase()}).`
-      : `Hello SteedMarket Safety Specialist, I would like assistance with safety certification, sizing, and escrow trial for listing "${item.title}" (Ref: #SM-GEAR-${String(item.id).slice(0, 6).toUpperCase()}).`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
-  const handleEscrowConsultation = () => {
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود تفعيل خدمة الضمان المالي المعتمد وتجربة القياس (Escrow & Fitting Trial) لشراء "${item.title}" بسعر ${Number(item.price || 0).toLocaleString()} درهم.`
-      : `Hello SteedMarket, I would like to activate Certified Escrow & Sizing Trial protection for purchasing "${item.title}" (${Number(item.price || 0).toLocaleString()} AED).`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
-  const handlePresetInquiry = (presetType) => {
-    const phone = item?.owner?.phone_number || item?.owner?.profile?.phone_number;
-    if (!phone) {
-      Alert.alert(t('error') || 'Error', isArabic ? 'رقم الهاتف غير متوفر.' : 'Phone number not available.');
-      return;
-    }
-    const cleanPhone = toWhatsAppNumber(phone);
-    const priceText = item.price ? `${Number(item.price).toLocaleString()} ${t('currencyAed') || 'AED'}` : '';
-    let msg = '';
-
-    switch (presetType) {
-      case 'fit':
-        msg = isArabic
-          ? `مرحباً، بخصوص مستلزمات الفارس "${item.title}" (${priceText}):\n📏 هل يمكنك تزويدي بالمقاسات وتحديد ما إذا كان المقاس مضبوطاً أم واسعاً؟`
-          : `Hello! Regarding rider gear "${item.title}" (${priceText}):\n📏 Could you please confirm the sizing measurements and tailoring fit?`;
-        break;
-      case 'safety':
-        msg = isArabic
-          ? `مرحباً، أود الاستفسار عن معايير الأمان لـ "${item.title}":\n✨ هل يتوافق مع معايير السلامة الرسمية لبطولات الفروسية (VG1 أو CE أو ASTM)؟`
-          : `Hello! Inquiring about safety standards for "${item.title}":\n✨ Does this item meet official equestrian competition safety standards (VG1, CE, ASTM)?`;
-        break;
-      case 'delivery':
-        msg = isArabic
-          ? `مرحباً، بخصوص "${item.title}":\n🚚 أين موقع الاستلام وهل يتوفر شحن أو توصيل مع إمكانية القياس؟`
-          : `Hello! Regarding "${item.title}":\n🚚 Where is the collection location, or can you arrange courier delivery in the UAE?`;
-        break;
-      case 'fitting':
-        msg = isArabic
-          ? `مرحباً، بخصوص إعلان "${item.title}":\n🏇 هل يمكن تجربة القياس في البوتيك أو الإسطبل قبل إتمام الشراء؟`
-          : `Hello! Regarding your listing "${item.title}":\n🏇 Would it be possible to arrange a sizing fitting or stable trial before finalizing purchase?`;
-        break;
-      case 'escrow':
-        msg = isArabic
-          ? `مرحباً، بخصوص إعلان "${item.title}" (${priceText}):\n🛡️ أود الشراء عبر خدمة حساب الضمان وتجربة القياس (Escrow & Fitting Trial) لضمان حجز المبلغ حتى مطابقة المقاس.`
-          : `Hello! Regarding your listing "${item.title}" (${priceText}):\n🛡️ I would like to purchase through SteedMarket Certified Escrow & Trial protection to secure funds until sizing verification.`;
-        break;
-      default:
-        msg = isArabic
-          ? `مرحباً، أود الاستفسار عن إعلان مستلزمات الفارس: ${item.title}`
-          : `Hello, I am inquiring about your rider gear listing: ${item.title}`;
-    }
-
-    Linking.openURL(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`);
-  };
 
   if (loading) {
     return (
@@ -278,15 +188,6 @@ export default function RiderGearDetailScreen({ route, navigation }) {
 
             <View style={[styles.floatingHeaderRight, isRTL && styles.rowRTL]}>
               <TouchableOpacity
-                testID="ridergear-broker-hotline-btn"
-                style={styles.floatingHotlineBtn}
-                onPress={handleRiderSafetyHotline}
-                accessibilityLabel="Safety Specialist WhatsApp Hotline"
-              >
-                <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
                 testID="rider-gear-share-button"
                 style={styles.floatingHeaderBtn}
                 onPress={handleShare}
@@ -376,29 +277,6 @@ export default function RiderGearDetailScreen({ route, navigation }) {
               {isArabic ? 'أزياء ومعدات معتمدة ومطابقة للمواصفات' : 'VIP CERTIFIED RIDER APPAREL'}
             </Text>
           </View>
-
-          {/* VIP Certified Escrow & Sizing Trial Ribbon */}
-          <TouchableOpacity
-            testID="ridergear-detail-escrow-banner"
-            style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-            onPress={handleEscrowConsultation}
-            activeOpacity={0.88}
-          >
-            <View style={styles.escrowShieldIconWrap}>
-              <Ionicons name="shield-checkmark" size={18} color="#C5A059" />
-            </View>
-            <View style={styles.escrowBannerTextCol}>
-              <Text style={[styles.escrowBannerTitle, isRTL && styles.textRTL]}>
-                {isArabic ? 'ضمان مالي وتجربة قياس معتمدة' : 'VIP Certified Escrow & Sizing Trial'}
-              </Text>
-              <Text style={[styles.escrowBannerSub, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'حجز المبلغ في حساب ضمان آمن حتى استلام المنتج والتأكد من المقاس'
-                  : 'Funds held in official escrow until apparel inspection and fit verification'}
-              </Text>
-            </View>
-            <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-          </TouchableOpacity>
 
           {/* Sizes */}
           {((item.sizes && item.sizes.length > 0) || item.custom_size) && (
@@ -507,17 +385,6 @@ export default function RiderGearDetailScreen({ route, navigation }) {
             {/* Passport Quick Export Actions */}
             <View style={[styles.passportActionsRow, isRTL && styles.rowRTL]}>
               <TouchableOpacity
-                testID="ridergear-passport-share-whatsapp-btn"
-                style={styles.passportWhatsAppBtn}
-                onPress={handlePassportShareWhatsApp}
-              >
-                <Ionicons name="logo-whatsapp" size={15} color={COLORS.white} />
-                <Text style={styles.passportWhatsAppText}>
-                  {isArabic ? 'مشاركة الجواز عبر واتساب' : 'WhatsApp Passport'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
                 testID="ridergear-passport-export-sheet-btn"
                 style={styles.passportExportBtn}
                 onPress={handleShare}
@@ -531,88 +398,6 @@ export default function RiderGearDetailScreen({ route, navigation }) {
           </View>
 
           {/* Smart Inquiry Assistant for Rider Gear */}
-          <View style={styles.inquiryCard}>
-            <View style={[styles.inquiryCardHeader, isRTL && styles.rowRTL]}>
-              <View style={styles.inquiryIconWrap}>
-                <Ionicons name="chatbubbles" size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.inquiryHeaderTexts}>
-                <Text style={[styles.inquiryCardTitle, isRTL && styles.textRTL]}>
-                  {t('inquiryAssistantTitle') || (isArabic ? 'المساعد الذكي للاستفسار السريع' : 'Smart Inquiry Assistant')}
-                </Text>
-                <Text style={[styles.inquiryCardSub, isRTL && styles.textRTL]}>
-                  {t('inquiryAssistantSub') || (isArabic ? 'رسائل مهنية جاهزة للاستفسار بنقرة واحدة عبر واتساب' : '1-tap professional inquiry presets on WhatsApp')}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.inquiryChipsGrid}>
-              <TouchableOpacity
-                testID="inquiry-chip-fit"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('fit')}
-              >
-                <Text style={styles.inquiryPresetIcon}>📐</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {t('inquiryGearFit') || (isArabic ? 'المقاسات الدقيقة والقصّة' : 'Sizing & tailoring measurements')}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-safety"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('safety')}
-              >
-                <Text style={styles.inquiryPresetIcon}>✨</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {t('inquiryGearSafety') || (isArabic ? 'معايير الأمان وشهادات الاعتماد (VG1/CE)' : 'Safety certification (VG1, CE, ASTM)')}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-delivery"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('delivery')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🚚</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {t('inquiryGearDelivery') || (isArabic ? 'موقع الاستلام وخيارات الشحن' : 'Collection location & courier shipping')}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-fitting"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('fitting')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🏇</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'طلب تجربة وقياس قبل الشراء' : 'Request boutique fitting & sizing trial'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-escrow"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('escrow')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🛡️</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'حساب الضمان وتجربة القياس' : 'Escrow & Sizing Trial'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-            </View>
-          </View>
 
           {/* SteedMarket Haute-Equestrian Authenticity & Sizing Shield */}
           <View style={styles.protectionCard}>
@@ -643,13 +428,6 @@ export default function RiderGearDetailScreen({ route, navigation }) {
             label: t('callOwner') || (isArabic ? 'اتصال بالمالك' : 'Call Owner'),
             color: COLORS.primary,
             onPress: handleCallOwner,
-          },
-          {
-            id: 'whatsapp',
-            icon: 'logo-whatsapp',
-            label: t('whatsapp') || (isArabic ? 'واتساب' : 'WhatsApp'),
-            color: '#16a34a',
-            onPress: handleWhatsApp,
           },
         ]}
       />

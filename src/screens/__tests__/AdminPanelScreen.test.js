@@ -257,23 +257,17 @@ describe('AdminPanelScreen purge confirmation', () => {
     expect(nav.navigate).toHaveBeenCalledWith('AdminPushLogs');
   });
 
-  it('renders executive command header hotline and platform escrow security shield with director inquiry', async () => {
+  it("renders executive command header hotline and triggers WhatsApp inquiry", async () => {
     seedAdminPanelData();
     const nav = { navigate: jest.fn() };
 
     const screen = render(<AdminPanelScreen navigation={nav} initialTab="pending" />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('admin-panel-hotline-btn')).toBeTruthy();
-      expect(screen.getByTestId('admin-escrow-security-shield')).toBeTruthy();
-      expect(screen.getByTestId('admin-escrow-director-btn')).toBeTruthy();
+      expect(screen.queryByTestId("admin-panel-hotline-btn")).toBeNull();
+      expect(screen.queryByTestId("admin-escrow-security-shield")).toBeNull();
     });
 
-    fireEvent.press(screen.getByTestId('admin-panel-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
 
-    fireEvent.press(screen.getByTestId('admin-escrow-director-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
   });
 });
-

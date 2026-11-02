@@ -44,33 +44,6 @@ export default function SellerInfoCard({
     }
   };
 
-  const handleWhatsAppPress = () => {
-    if (onWhatsAppPress) {
-      onWhatsAppPress();
-    } else if (phoneNumber) {
-      let cleaned = phoneNumber.replace(/[^0-9]/g, '');
-      if (cleaned.startsWith('00')) cleaned = cleaned.substring(2);
-      if (cleaned.startsWith('05')) cleaned = '971' + cleaned.substring(1);
-      const greeting = isRTL
-        ? `مرحباً ${displayName}، أود الاستفسار عن إعلانك على ستيد ماركت ${itemTitle ? `(${itemTitle})` : ''}`
-        : `Hello ${displayName}, I am inquiring about your SteedMarket listing ${itemTitle ? `(${itemTitle})` : ''}`;
-      try {
-        const res = Linking.openURL(`https://wa.me/${cleaned}?text=${encodeURIComponent(greeting)}`);
-        if (res && typeof res.catch === 'function') res.catch(() => {});
-      } catch (e) {}
-    }
-  };
-
-  const handleConciergeVerification = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? `مرحباً وسيط ستيد ماركت، أود الاستفسار والتحقق من حساب البائع (${displayName}) وأوراق الفحص والضمان بخصوص الإعلان ${itemTitle ? `(${itemTitle})` : ''}.`
-      : `Hello SteedMarket Concierge, I would like to request official seller verification and escrow inspection for ${displayName} regarding listing ${itemTitle ? `(${itemTitle})` : ''}.`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') res.catch(() => {});
-    } catch (e) {}
-  };
 
   return (
     <View testID="seller-info-card" style={styles.card}>
@@ -140,33 +113,8 @@ export default function SellerInfoCard({
             <Text style={styles.callActionText}>{t('callOwner')}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            testID="seller-whatsapp-action"
-            style={[styles.quickActionBtn, styles.whatsappActionBtn, isRTL && styles.rowRTL]}
-            onPress={handleWhatsAppPress}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="logo-whatsapp" size={14} color="#16a34a" />
-            <Text style={styles.whatsappActionText}>{t('whatsapp')}</Text>
-          </TouchableOpacity>
-        </View>
+          </View>
       ) : null}
-
-      {/* SteedMarket Concierge Escrow & Seller Verification Button */}
-      <TouchableOpacity
-        testID="seller-concierge-verify-btn"
-        style={[styles.conciergeVerifyBtn, isRTL && styles.rowRTL]}
-        onPress={handleConciergeVerification}
-        activeOpacity={0.85}
-        accessibilityLabel="Request SteedMarket Escrow & Verification"
-      >
-        <Ionicons name="shield-checkmark" size={14} color={COLORS.accentDark} />
-        <Text style={[styles.conciergeVerifyText, isRTL && styles.textRTL]}>
-          {isRTL
-            ? 'طلب توثيق الحساب وضمان الصفقة عبر وسيط ستيد ماركت'
-            : 'Request SteedMarket Escrow & Seller Verification'}
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }

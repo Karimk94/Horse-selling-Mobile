@@ -91,26 +91,6 @@ describe('ToastProvider', () => {
     expect(queryByTestId('toast-container')).toBeNull();
   });
 
-  it('renders 1-tap WhatsApp concierge CTA and dispatches inquiry', () => {
-    const { getByTestId } = render(
-      <ToastProvider>
-        <TestConsumer
-          message="Server verification failed. Please check with concierge."
-          options={{ type: 'error', duration: 3000, showConcierge: true }}
-        />
-      </ToastProvider>
-    );
-
-    fireEvent.press(getByTestId('trigger-toast-btn'));
-
-    const conciergeBtn = getByTestId('toast-concierge-btn');
-    expect(conciergeBtn).toBeTruthy();
-
-    fireEvent.press(conciergeBtn);
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      expect.stringContaining('wa.me/971500000000')
-    );
-  });
 
   it('renders custom action button and invokes callback', () => {
     const onAction = jest.fn();

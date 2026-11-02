@@ -84,8 +84,8 @@ describe('EquipmentDetailScreen', () => {
     expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('tel:'));
   });
 
-  it('triggers WhatsApp when pressing WhatsApp action button', async () => {
-    const { getByTestId } = render(
+  it('verifies WhatsApp action button is removed and calls phone action button', async () => {
+    const { getByTestId, queryByTestId } = render(
       <EquipmentDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { equipmentId: 'eq-101' } }}
@@ -93,11 +93,12 @@ describe('EquipmentDetailScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('detail-action-whatsapp')).toBeTruthy();
+      expect(getByTestId('detail-action-call')).toBeTruthy();
+      expect(queryByTestId('detail-action-whatsapp')).toBeNull();
     });
 
-    fireEvent.press(getByTestId('detail-action-whatsapp'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
+    fireEvent.press(getByTestId('detail-action-call'));
+    expect(Linking.openURL).toHaveBeenCalledWith('tel:+971509998877');
   });
 
   it('navigates back when back button is pressed', async () => {
@@ -117,8 +118,8 @@ describe('EquipmentDetailScreen', () => {
     expect(goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('handles native share sheet and WhatsApp share from tack passport', async () => {
-    const { getByTestId } = render(
+  it('handles native share sheet from tack passport and verifies WhatsApp share is removed', async () => {
+    const { getByTestId, queryByTestId } = render(
       <EquipmentDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { equipmentId: 'eq-101' } }}
@@ -127,8 +128,8 @@ describe('EquipmentDetailScreen', () => {
 
     await waitFor(() => {
       expect(getByTestId('equipment-share-button')).toBeTruthy();
-      expect(getByTestId('tack-passport-share-whatsapp-btn')).toBeTruthy();
       expect(getByTestId('tack-passport-export-sheet-btn')).toBeTruthy();
+      expect(queryByTestId('tack-passport-share-whatsapp-btn')).toBeNull();
     });
 
     // Native share from header
@@ -140,11 +141,6 @@ describe('EquipmentDetailScreen', () => {
     // Native share from passport
     fireEvent.press(getByTestId('tack-passport-export-sheet-btn'));
     expect(Share.share).toHaveBeenCalledTimes(2);
-
-    // WhatsApp passport export
-    fireEvent.press(getByTestId('tack-passport-share-whatsapp-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('whatsapp://send?text='));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('SM-TACK-'));
   });
 
   it('handles interactive favorite button toggle', async () => {
@@ -165,7 +161,7 @@ describe('EquipmentDetailScreen', () => {
   });
 
   it('renders floating conformation badges, VIP accreditation badge, and emirate stabling pill', async () => {
-    const { getByTestId, getByText } = render(
+    const { getByTestId, queryByTestId, getByText } = render(
       <EquipmentDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { equipmentId: 'eq-101' } }}
@@ -176,15 +172,15 @@ describe('EquipmentDetailScreen', () => {
       expect(getByTestId('floating-equipment-condition-badge')).toBeTruthy();
       expect(getByTestId('floating-equipment-brand-badge')).toBeTruthy();
       expect(getByTestId('equipment-detail-vip-badge')).toBeTruthy();
-      expect(getByTestId('equipment-detail-escrow-banner')).toBeTruthy();
-      expect(getByTestId('equipment-broker-hotline-btn')).toBeTruthy();
+      expect(queryByTestId('equipment-detail-escrow-banner')).toBeNull();
+      expect(queryByTestId('equipment-broker-hotline-btn')).toBeNull();
       expect(getByTestId('equipment-emirate-pill')).toBeTruthy();
       expect(getByText('#SM-TACK-EQ-101')).toBeTruthy();
     });
   });
 
-  it('triggers tack specialist hotline and certified escrow consultation on tap', async () => {
-    const { getByTestId } = render(
+  it('verifies tack specialist hotline and certified escrow consultation banners are removed', async () => {
+    const { queryByTestId } = render(
       <EquipmentDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { equipmentId: 'eq-101' } }}
@@ -192,19 +188,13 @@ describe('EquipmentDetailScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('equipment-broker-hotline-btn')).toBeTruthy();
-      expect(getByTestId('equipment-detail-escrow-banner')).toBeTruthy();
+      expect(queryByTestId('equipment-broker-hotline-btn')).toBeNull();
+      expect(queryByTestId('equipment-detail-escrow-banner')).toBeNull();
     });
-
-    fireEvent.press(getByTestId('equipment-broker-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('equipment-detail-escrow-banner'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
   });
 
-  it('handles smart inquiry assistant chips (fit, condition, delivery, trial, escrow)', async () => {
-    const { getByTestId } = render(
+  it('verifies smart inquiry assistant chips via WhatsApp are removed', async () => {
+    const { queryByTestId } = render(
       <EquipmentDetailScreen
         navigation={{ goBack: jest.fn() }}
         route={{ params: { equipmentId: 'eq-101' } }}
@@ -212,26 +202,11 @@ describe('EquipmentDetailScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('inquiry-chip-fit')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-condition')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-delivery')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-trial')).toBeTruthy();
-      expect(getByTestId('inquiry-chip-escrow')).toBeTruthy();
+      expect(queryByTestId('inquiry-chip-fit')).toBeNull();
+      expect(queryByTestId('inquiry-chip-condition')).toBeNull();
+      expect(queryByTestId('inquiry-chip-delivery')).toBeNull();
+      expect(queryByTestId('inquiry-chip-trial')).toBeNull();
+      expect(queryByTestId('inquiry-chip-escrow')).toBeNull();
     });
-
-    fireEvent.press(getByTestId('inquiry-chip-fit'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/'));
-
-    fireEvent.press(getByTestId('inquiry-chip-condition'));
-    expect(Linking.openURL).toHaveBeenCalled();
-
-    fireEvent.press(getByTestId('inquiry-chip-delivery'));
-    expect(Linking.openURL).toHaveBeenCalled();
-
-    fireEvent.press(getByTestId('inquiry-chip-trial'));
-    expect(Linking.openURL).toHaveBeenCalled();
-
-    fireEvent.press(getByTestId('inquiry-chip-escrow'));
-    expect(Linking.openURL).toHaveBeenCalled();
   });
 });

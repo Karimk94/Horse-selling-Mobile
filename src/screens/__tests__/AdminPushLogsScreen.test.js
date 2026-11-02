@@ -115,17 +115,13 @@ describe('AdminPushLogsScreen', () => {
 
     const screen = render(<AdminPushLogsScreen navigation={{ goBack: jest.fn() }} />);
 
-    // Header hotline button
+    // Header hotline button is removed
     await waitFor(() => {
-      expect(screen.getByTestId('admin-push-header-hotline-btn')).toBeTruthy();
+      expect(screen.queryByTestId('admin-push-header-hotline-btn')).toBeNull();
     });
-    fireEvent.press(screen.getByTestId('admin-push-header-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
 
-    // Reliability protocol shield card & systems engineer consultation button
+    // Reliability protocol shield card is rendered, engineer consultation button removed
     expect(screen.getByTestId('admin-push-reliability-shield')).toBeTruthy();
-    expect(screen.getByTestId('admin-push-engineer-consult-btn')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('admin-push-engineer-consult-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(screen.queryByTestId('admin-push-engineer-consult-btn')).toBeNull();
   });
 });

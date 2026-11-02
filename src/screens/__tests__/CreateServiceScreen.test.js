@@ -29,7 +29,7 @@ describe('CreateServiceScreen', () => {
   });
 
   it('renders listing strength score, tips, service inputs, and concierge shortcuts', () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId, queryByTestId } = render(
       <CreateServiceScreen navigation={{ goBack: jest.fn() }} route={{ params: {} }} />
     );
 
@@ -38,10 +38,10 @@ describe('CreateServiceScreen', () => {
     expect(getByText('emergencyToggleLabel')).toBeTruthy();
     expect(getByTestId('create-service-vip-badge')).toBeTruthy();
     expect(getByTestId('create-service-back-button')).toBeTruthy();
-    expect(getByTestId('create-service-header-concierge-btn')).toBeTruthy();
-    expect(getByTestId('seller-service-licensing-btn')).toBeTruthy();
+    expect(queryByTestId('create-service-header-concierge-btn')).toBeNull();
+    expect(queryByTestId('seller-service-licensing-btn')).toBeNull();
     expect(getByTestId('seller-service-escrow-shield')).toBeTruthy();
-    expect(getByTestId('create-service-concierge-btn')).toBeTruthy();
+    expect(queryByTestId('create-service-concierge-btn')).toBeNull();
   });
 
   it('handles back button navigation and service type selection', () => {
@@ -58,19 +58,14 @@ describe('CreateServiceScreen', () => {
     fireEvent.press(transportChip);
   });
 
-  it('opens WhatsApp concierge from header button, licensing button, and trust shield button', () => {
-    const { getByTestId } = render(
+  it('verifies WhatsApp concierge buttons are removed from header, licensing, and trust shield', () => {
+    const { queryByTestId } = render(
       <CreateServiceScreen navigation={{ goBack: jest.fn() }} route={{ params: {} }} />
     );
 
-    fireEvent.press(getByTestId('create-service-header-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('seller-service-licensing-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('wa.me/971500000000'));
-
-    fireEvent.press(getByTestId('create-service-concierge-btn'));
-    expect(Linking.openURL).toHaveBeenCalledTimes(3);
+    expect(queryByTestId('create-service-header-concierge-btn')).toBeNull();
+    expect(queryByTestId('seller-service-licensing-btn')).toBeNull();
+    expect(queryByTestId('create-service-concierge-btn')).toBeNull();
   });
 
   it('submits service listing with selected pricing and experience model', async () => {

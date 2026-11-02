@@ -22,16 +22,6 @@ export default class ErrorBoundary extends React.Component {
     this.setState({ hasError: false, error: null });
   };
 
-  handleConciergeSupport = () => {
-    const errorMsg = this.state.error?.message ? ` (${this.state.error.message.slice(0, 100)})` : '';
-    const text = `Hello SteedMarket VIP Concierge, I experienced an unexpected application issue${errorMsg} and require priority support.`;
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   render() {
     if (this.state.hasError) {
@@ -72,18 +62,6 @@ export default class ErrorBoundary extends React.Component {
           >
             <Ionicons name="refresh" size={18} color={COLORS.white} />
             <Text style={styles.buttonText}>Reload Application / إعادة التحميل</Text>
-          </TouchableOpacity>
-
-          {/* 1-Tap WhatsApp VIP Concierge Hotline Button */}
-          <TouchableOpacity
-            testID="error-boundary-concierge-btn"
-            style={styles.conciergeButton}
-            onPress={this.handleConciergeSupport}
-            activeOpacity={0.85}
-            accessibilityLabel="VIP Support on WhatsApp"
-          >
-            <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            <Text style={styles.conciergeButtonText}>VIP Concierge Support / الدعم الفوري</Text>
           </TouchableOpacity>
         </View>
       );

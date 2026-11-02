@@ -27,7 +27,7 @@ import { extractApiErrorMessage } from '../utils/apiErrors';
 import { useToast } from '../components/ToastProvider';
 import SellerInfoCard from '../components/SellerInfoCard';
 import OfferHistorySheet from '../components/OfferHistorySheet';
-import { toTelephoneNumber, toWhatsAppNumber } from '../utils/phoneNumbers';
+import { toTelephoneNumber } from '../utils/phoneNumbers';
 import { resolveMediaUrl } from '../config/api';
 import BrandMark from '../components/BrandMark';
 
@@ -191,20 +191,6 @@ export default function HorseDetailScreen({ route, navigation }) {
   const getSellerPhone = () =>
     horse.owner?.phone_number || horse.owner?.profile?.phone_number;
 
-  const handleBrokerHotline = () => {
-    const horseRef = `#SM-${String(horse.id).slice(0, 6).toUpperCase()}`;
-    const priceText = horse.price ? `${Number(horse.price).toLocaleString()} ${t('currencyAed')}` : 'POA';
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود استشارة وسيط خيل معتمد بخصوص الخيل "${horse.title}" (${horseRef}) بسعر (${priceText}). أود التنسيق للمعاينة أو الفحص البيطري أو حساب الضمان.`
-      : `Hello SteedMarket Equine Broker, I would like certified consultation regarding "${horse.title}" (${horseRef}) listed at ${priceText}. I want to arrange a viewing, vet inspection, or escrow protection.`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const handleCallSeller = () => {
     if (isSold || isDeleted) {
@@ -225,28 +211,6 @@ export default function HorseDetailScreen({ route, navigation }) {
     }
   };
 
-  const handleWhatsAppSeller = () => {
-    if (isSold || isDeleted) {
-      Alert.alert(unavailableTitle, unavailableMessage);
-      return;
-    }
-
-    const phone = getSellerPhone();
-    if (phone) {
-      const cleanPhone = toWhatsAppNumber(phone);
-      const message = isRTL
-        ? `مرحباً، أود الاستفسار عن إعلانك: ${horse.title}`
-        : `Hello, I am inquiring about your listing: ${horse.title}`;
-      try {
-        const res = Linking.openURL(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`);
-        if (res && typeof res.catch === 'function') {
-          res.catch(() => {});
-        }
-      } catch (e) {}
-    } else {
-      Alert.alert(t('error'), isRTL ? 'رقم الهاتف غير متوفر.' : 'Phone number not available.');
-    }
-  };
 
   const handleEmailSeller = () => {
     if (isSold || isDeleted) {
@@ -345,20 +309,6 @@ export default function HorseDetailScreen({ route, navigation }) {
     return `🐎 *${horse.title}* (${horse.breed || 'Purebred'})\n💰 Price: ${priceText}\n🎂 Age: ${horse.age} yrs | ${t(horse.gender === 'mare' ? 'genderMare' : horse.gender === 'gelding' ? 'genderGelding' : 'genderStallion')}${sireDam}${vet}\n📍 Location: ${horse.location_text || 'UAE'}\n\n✨ View conformation, movement video & full pedigree on SteedMarket:\n${link}`;
   };
 
-  const handleShareToWhatsApp = async () => {
-    const text = getSharePayload();
-    const url = `whatsapp://send?text=${encodeURIComponent(text)}`;
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        await Share.share({ message: text });
-      }
-    } catch {
-      await Share.share({ message: text });
-    }
-  };
 
   const handleSharePassport = async () => {
     const text = getSharePayload();
@@ -372,61 +322,6 @@ export default function HorseDetailScreen({ route, navigation }) {
     }
   };
 
-  const handlePresetInquiry = (presetType) => {
-    if (isSold || isDeleted) {
-      Alert.alert(unavailableTitle, unavailableMessage);
-      return;
-    }
-    const phone = getSellerPhone();
-    if (!phone) {
-      Alert.alert(t('error'), isRTL ? 'رقم الهاتف غير متوفر.' : 'Phone number not available.');
-      return;
-    }
-    const cleanPhone = toWhatsAppNumber(phone);
-    const link = `https://steedmarket.ae/horses/${horse.id}`;
-    let inquiryText = '';
-
-    const priceText = horse.price ? `${Number(horse.price).toLocaleString()} ${t('currencyAed')}` : 'POA';
-
-    switch (presetType) {
-      case 'trial':
-        inquiryText = isArabic
-          ? `مرحباً، أنا مهتم بـ "${horse.title}" المعروض على ستيد ماركت بسعر (${priceText}).\n🗓️ هل يمكن تحديد موعد لمعاينة وتجربة الخيل هذا الأسبوع؟\n${link}`
-          : `Hello! I am interested in "${horse.title}" on SteedMarket (${priceText}).\n🗓️ Is a trial ride or viewing visit available this week?\n${link}`;
-        break;
-      case 'vet':
-        inquiryText = isArabic
-          ? `مرحباً، بخصوص إعلان "${horse.title}" (${priceText}):\n🩺 هل يمكنك تزويدي بتقرير الفحص البيطري الحديث، الأشعة (X-Rays)، وجدول التطعيمات؟\n${link}`
-          : `Hello! Regarding your listing "${horse.title}" (${priceText}):\n🩺 Could you please share the pre-purchase vet inspection report, x-rays, and vaccination history?\n${link}`;
-        break;
-      case 'video':
-        inquiryText = isArabic
-          ? `مرحباً، أود الاطلاع أكثر على إعلان "${horse.title}":\n🎥 هل يمكنك مشاركة مقاطع فيديو حديثة لمشية وحركة الخيل، والخبب، والكانتر أو القفز؟\n${link}`
-          : `Hello! I would love to see more movement clips of "${horse.title}":\n🎥 Could you please share recent video clips of the horse in movement, trot, canter, or over fences?\n${link}`;
-        break;
-      case 'transport':
-        inquiryText = isArabic
-          ? `مرحباً، بخصوص "${horse.title}" على ستيد ماركت:\n🚚 أين يتواجد إسطبل الخيل حالياً، وهل يتوفر تنسيق لنقل الخيل للإسطبل الخاص بي؟\n${link}`
-          : `Hello! Regarding "${horse.title}" on SteedMarket:\n🚚 Where is the horse currently stabled, and can you assist with regional equine transport?\n${link}`;
-        break;
-      case 'escrow':
-        inquiryText = isArabic
-          ? `مرحباً، أود إتمام شراء "${horse.title}" (${priceText}) عبر حساب الضمان المالي المعتمد وتنسيق الفحص البيطري الرسمي عبر ستيد ماركت:\n${link}`
-          : `Hello! I would like to purchase "${horse.title}" (${priceText}) through SteedMarket Certified Escrow and arrange an official pre-purchase vet exam:\n${link}`;
-        break;
-      default:
-        inquiryText = isArabic
-          ? `مرحباً، أود الاستفسار عن إعلانك: ${horse.title}`
-          : `Hello, I am inquiring about your listing: ${horse.title}`;
-    }
-
-    try {
-      const res = Linking.openURL(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(inquiryText)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.container}>
@@ -469,20 +364,6 @@ export default function HorseDetailScreen({ route, navigation }) {
         onPress={handleSharePassport}
       >
         <Ionicons name="share-social-outline" size={20} color={COLORS.white} />
-      </TouchableOpacity>
-
-      {/* Equine Broker WhatsApp Hotline Button */}
-      <TouchableOpacity
-        testID="horse-detail-broker-hotline-btn"
-        style={[
-          styles.hotlineButton,
-          { top: insets.top + SPACING.sm, right: isRTL ? undefined : SPACING.md + 96, left: isRTL ? SPACING.md + 96 : undefined },
-        ]}
-        onPress={handleBrokerHotline}
-        activeOpacity={0.8}
-        accessibilityLabel="Equine Broker WhatsApp Hotline"
-      >
-        <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
       </TouchableOpacity>
 
       {/* Favorite Button */}
@@ -655,23 +536,6 @@ export default function HorseDetailScreen({ route, navigation }) {
               )}
             </View>
           </View>
-
-          {/* VIP Veterinary Escrow & Certified Transaction Guarantee Ribbon */}
-          <TouchableOpacity
-            testID="horse-detail-escrow-banner"
-            style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-            onPress={handleBrokerHotline}
-            activeOpacity={0.88}
-          >
-            <View style={styles.escrowBannerPulse} />
-            <Ionicons name="shield-checkmark" size={16} color="#D4AF37" />
-            <Text style={[styles.escrowBannerText, isRTL && styles.textRTL]}>
-              {isArabic
-                ? 'جميع صفقات الخيل مؤمنة بحساب الضمان المالي المعتمد والفحص البيطري الرسمي'
-                : 'Certified Equine Escrow & Official Vet Inspection secured for every transaction'}
-            </Text>
-            <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={15} color="#8C6D23" />
-          </TouchableOpacity>
 
           {/* Details Card */}
           <View style={styles.sectionCard}>
@@ -985,16 +849,6 @@ export default function HorseDetailScreen({ route, navigation }) {
             {/* One-Tap Share to WhatsApp & Contacts */}
             <View style={[styles.passportShareRow, isRTL && styles.rowRTL]}>
               <TouchableOpacity
-                testID="passport-share-whatsapp-btn"
-                style={styles.passportWhatsAppBtn}
-                activeOpacity={0.85}
-                onPress={handleShareToWhatsApp}
-              >
-                <Ionicons name="logo-whatsapp" size={18} color={COLORS.white} />
-                <Text style={styles.passportWhatsAppBtnText}>{t('shareViaWhatsApp')}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
                 testID="passport-export-sheet-btn"
                 style={styles.passportShareSheetBtn}
                 activeOpacity={0.85}
@@ -1002,82 +856,6 @@ export default function HorseDetailScreen({ route, navigation }) {
               >
                 <Ionicons name="share-social-outline" size={18} color={COLORS.primary} />
                 <Text style={styles.passportShareSheetBtnText}>{t('exportPassport')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Smart Equestrian Inquiry Assistant */}
-          <View style={styles.inquiryCard}>
-            <View style={[styles.inquiryCardHeader, isRTL && styles.rowRTL]}>
-              <View style={styles.inquiryIconWrap}>
-                <Ionicons name="chatbubbles" size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.inquiryHeaderTexts}>
-                <Text style={[styles.inquiryCardTitle, isRTL && styles.textRTL]}>
-                  {t('inquiryAssistantTitle')}
-                </Text>
-                <Text style={[styles.inquiryCardSub, isRTL && styles.textRTL]}>
-                  {t('inquiryAssistantSub')}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.inquiryChipsGrid}>
-              <TouchableOpacity
-                testID="inquiry-chip-trial"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('trial')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🗓️</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>{t('inquiryTrial')}</Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-vet"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('vet')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🩺</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>{t('inquiryVet')}</Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-video"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('video')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🎥</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>{t('inquiryVideo')}</Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-transport"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('transport')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🚚</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>{t('inquiryTransport')}</Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-escrow"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('escrow')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🛡️</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'حساب الضمان والفحص البيطري' : 'Escrow & Vet Inspection'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
               </TouchableOpacity>
             </View>
           </View>
@@ -1234,15 +1012,6 @@ export default function HorseDetailScreen({ route, navigation }) {
         >
           <Ionicons name="call" size={20} color="#ffffff" />
           <Text style={styles.actionBtnText}>{t('callSeller')}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          testID="horse-whatsapp-seller-button"
-          style={[styles.actionBtn, styles.whatsappBtn, (isSold || isDeleted) && styles.disabledActionBtn]}
-          onPress={handleWhatsAppSeller}
-        >
-          <Ionicons name="logo-whatsapp" size={18} color="#ffffff" />
-          <Text style={styles.actionBtnText}>{t('whatsapp')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

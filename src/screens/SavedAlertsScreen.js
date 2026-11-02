@@ -225,21 +225,6 @@ export default function SavedAlertsScreen({ navigation, initialAlerts = null, in
     }
   };
 
-  const handleConciergeInquiry = () => {
-    const query = isRTL
-      ? 'مرحباً، أود الاستفسار عن خدمة البحث الخاص والرادار وتنبيهات الخيول لدى SteedMarket.'
-      : 'Hello, I would like to inquire about VIP Equine Sourcing, market radar, and custom alerts at SteedMarket.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(query)}`;
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handleScoutInquiry = () => {
-    const query = isRTL
-      ? 'مرحباً، أبحث عن سلالة أو مواصفات خاصة عبر خدمة المستكشف الخاص لدى SteedMarket.'
-      : 'Hello, I am seeking a bespoke pedigree or specific lineage through your VIP Pedigree Scout service.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(query)}`;
-    Linking.openURL(url).catch(() => {});
-  };
 
   const unreadCount = inbox.filter((item) => !item.is_read).length;
 
@@ -288,115 +273,75 @@ export default function SavedAlertsScreen({ navigation, initialAlerts = null, in
           >
             <Ionicons name="refresh-outline" size={19} color={COLORS.text} />
           </TouchableOpacity>
-          <TouchableOpacity
-            testID="saved-alerts-header-concierge-btn"
-            style={[styles.headerIconBtn, styles.headerConciergeBtn]}
-            onPress={handleConciergeInquiry}
-            accessibilityRole="button"
-            accessibilityLabel="WhatsApp Concierge"
-          >
-            <View testID="alerts-header-concierge-btn">
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </View>
-          </TouchableOpacity>
-        </View>
+          </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {/* VIP Equine Match Concierge Hero Card & Telemetry Cockpit */}
-        <View style={styles.conciergeCard}>
-          <View style={[styles.conciergeHeader, isRTL && styles.rowRTL]}>
-            <View style={styles.conciergeIconBadge}>
-              <Ionicons name="sparkles" size={18} color={COLORS.accent} />
-            </View>
-            <View style={styles.conciergeTitleCol}>
-              <Text style={[styles.conciergeTitle, isRTL && styles.textRTL]}>
-                {t('alertConciergeTitle')}
-              </Text>
-              <Text style={[styles.conciergeSubtitle, isRTL && styles.textRTL]}>
-                {t('alertConciergeDesc')}
-              </Text>
-            </View>
-          </View>
 
-          <View style={[styles.conciergeStatsRow, isRTL && styles.rowRTL]}>
-            <View style={styles.conciergeStatPill} testID="alerts-metric-active-agents">
-              <View style={styles.pulseDot} />
-              <Text style={styles.conciergeStatText}>
-                {alerts.length} {t('activeAlertAgents')}
-              </Text>
-            </View>
-            {unreadCount > 0 && (
-              <View style={[styles.conciergeStatPill, styles.conciergeStatPillGold]} testID="alerts-metric-unread-matches">
-                <Ionicons name="notifications" size={12} color={COLORS.accent} />
-                <Text style={styles.conciergeStatTextGold}>
-                  {unreadCount} {t('newMatchesFound')}
-                </Text>
-              </View>
-            )}
-            <View style={styles.conciergeStatPill} testID="alerts-metric-total-matches">
-              <Ionicons name="flash-outline" size={12} color={COLORS.white} />
-              <Text style={styles.conciergeStatText}>
-                {inbox.length} {isRTL ? 'إجمالي التطابقات' : 'Total Captured'}
-              </Text>
-            </View>
-            <View style={[styles.conciergeStatPill, styles.conciergeStatPillEmerald]} testID="alerts-metric-radar-status">
-              <View style={styles.pulseDot} />
-              <Text style={styles.conciergeStatTextEmerald}>
-                {isRTL ? 'رادار حي 24/7' : '24/7 Live Radar'}
-              </Text>
-            </View>
-          </View>
-        </View>
 
         {/* Radar Domain Scope Segmented Bar */}
-        <View style={[styles.domainBar, isRTL && styles.rowRTL]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.domainBarScroll}
+          contentContainerStyle={[styles.domainBarContent, isRTL && styles.rowRTL]}
+        >
           <TouchableOpacity
             testID="alerts-scope-horses"
-            style={[styles.domainChip, activeScope === 'horses' && styles.domainChipActive]}
+            style={[styles.domainChip, activeScope === 'horses' && styles.domainChipActive, isRTL && styles.rowRTL]}
             onPress={() => setActiveScope('horses')}
           >
-            <Text style={[styles.domainChipText, activeScope === 'horses' && styles.domainChipTextActive]}>
-              🐎 {isRTL ? 'الخيول' : 'Horses'}
+            <Text style={styles.domainEmoji}>🐎</Text>
+            <Text numberOfLines={1} style={[styles.domainChipText, activeScope === 'horses' && styles.domainChipTextActive]}>
+              {isRTL ? 'الخيول' : 'Horses'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             testID="alerts-scope-equipment"
-            style={[styles.domainChip, activeScope === 'equipment' && styles.domainChipActive]}
+            style={[styles.domainChip, activeScope === 'equipment' && styles.domainChipActive, isRTL && styles.rowRTL]}
             onPress={() => {
               setActiveScope('equipment');
-              try { navigation.navigate('EquipmentList'); } catch {}
+              try { navigation.navigate('EquipmentList'); } catch {
+                try { navigation.navigate('EquipmentListScreen'); } catch {}
+              }
             }}
           >
-            <Text style={[styles.domainChipText, activeScope === 'equipment' && styles.domainChipTextActive]}>
-              🛡️ {isRTL ? 'المستلزمات' : 'Equipment'}
+            <Text style={styles.domainEmoji}>🛡️</Text>
+            <Text numberOfLines={1} style={[styles.domainChipText, activeScope === 'equipment' && styles.domainChipTextActive]}>
+              {isRTL ? 'المستلزمات' : 'Equipment'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             testID="alerts-scope-rider_gear"
-            style={[styles.domainChip, activeScope === 'rider_gear' && styles.domainChipActive]}
+            style={[styles.domainChip, activeScope === 'rider_gear' && styles.domainChipActive, isRTL && styles.rowRTL]}
             onPress={() => {
               setActiveScope('rider_gear');
-              try { navigation.navigate('RiderGearList'); } catch {}
+              try { navigation.navigate('RiderGearList'); } catch {
+                try { navigation.navigate('RiderGearListScreen'); } catch {}
+              }
             }}
           >
-            <Text style={[styles.domainChipText, activeScope === 'rider_gear' && styles.domainChipTextActive]}>
-              👔 {isRTL ? 'الأزياء' : 'Rider Gear'}
+            <Text style={styles.domainEmoji}>👔</Text>
+            <Text numberOfLines={1} style={[styles.domainChipText, activeScope === 'rider_gear' && styles.domainChipTextActive]}>
+              {isRTL ? 'الأزياء' : 'Rider Gear'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             testID="alerts-scope-services"
-            style={[styles.domainChip, activeScope === 'services' && styles.domainChipActive]}
+            style={[styles.domainChip, activeScope === 'services' && styles.domainChipActive, isRTL && styles.rowRTL]}
             onPress={() => {
               setActiveScope('services');
-              try { navigation.navigate('ServiceList'); } catch {}
+              try { navigation.navigate('ServiceList'); } catch {
+                try { navigation.navigate('ServiceListScreen'); } catch {}
+              }
             }}
           >
-            <Text style={[styles.domainChipText, activeScope === 'services' && styles.domainChipTextActive]}>
-              🔧 {isRTL ? 'الخدمات' : 'Services'}
+            <Text style={styles.domainEmoji}>🔧</Text>
+            <Text numberOfLines={1} style={[styles.domainChipText, activeScope === 'services' && styles.domainChipTextActive]}>
+              {isRTL ? 'الخدمات' : 'Services'}
             </Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
 
         {/* Create Saved Alert Studio Card */}
         <View style={styles.card}>
@@ -694,17 +639,7 @@ export default function SavedAlertsScreen({ navigation, initialAlerts = null, in
                   {isRTL ? 'تفعيل تنبيه جديد' : 'Activate New Alert'}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                testID="saved-alerts-empty-concierge-btn"
-                style={[styles.emptyConciergeBtn, isRTL && styles.rowRTL]}
-                onPress={handleScoutInquiry}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="logo-whatsapp" size={15} color="#10B981" />
-                <Text style={styles.emptyConciergeBtnText}>
-                  {isRTL ? 'طلب وساطة وبحث خاص لسلالة نادرة' : 'VIP Bespoke Sourcing Concierge'}
-                </Text>
-              </TouchableOpacity>
+              
             </View>
           ) : (
             alerts.map((alert) => {
@@ -794,17 +729,7 @@ export default function SavedAlertsScreen({ navigation, initialAlerts = null, in
               </Text>
             </View>
           </View>
-          <TouchableOpacity
-            testID="alerts-scout-whatsapp-btn"
-            style={[styles.scoutWhatsappBtn, isRTL && styles.rowRTL]}
-            onPress={handleScoutInquiry}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            <Text style={styles.scoutWhatsappBtnText}>
-              {isRTL ? 'تواصل مع مستشار البحث الخاص' : 'Chat with VIP Pedigree Scout'}
-            </Text>
-          </TouchableOpacity>
+          
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -901,25 +826,38 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
     paddingVertical: 2,
   },
+  domainBarScroll: {
+    marginVertical: 4,
+  },
+  domainBarContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 2,
+  },
   domainChip: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.full,
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: 6,
     ...SHADOWS.small,
   },
   domainChipActive: {
     backgroundColor: COLORS.primary,
     borderColor: COLORS.accent,
   },
+  domainEmoji: {
+    fontSize: 13,
+  },
   domainChipText: {
     ...FONTS.caption,
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
     color: COLORS.text,
   },

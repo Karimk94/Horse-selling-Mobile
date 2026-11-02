@@ -141,15 +141,11 @@ describe('AdminOfferAuditScreen', () => {
       />
     );
 
-    // Header hotline button
-    expect(screen.getByTestId('admin-audit-header-hotline-btn')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('admin-audit-header-hotline-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    // Header hotline button is removed
+    expect(screen.queryByTestId('admin-audit-header-hotline-btn')).toBeNull();
 
-    // Escrow audit shield card & arbitrator consultation button
+    // Escrow audit shield card is rendered, arbitrator consultation button removed
     expect(screen.getByTestId('admin-offer-audit-shield')).toBeTruthy();
-    expect(screen.getByTestId('admin-audit-escrow-consult-btn')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('admin-audit-escrow-consult-btn'));
-    expect(Linking.openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
+    expect(screen.queryByTestId('admin-audit-escrow-consult-btn')).toBeNull();
   });
 });

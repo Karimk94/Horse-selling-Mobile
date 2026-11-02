@@ -77,31 +77,6 @@ export default function AdminEditUserScreen({ route, navigation }) {
   });
   const toast = useToast();
 
-  const handleUserComplianceHotline = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود التواصل مع مسؤول الامتثال وهوية الأعضاء بخصوص ترقية أو تعديل حساب مستخدم.'
-      : 'Hello SteedMarket Compliance Officer, I need assistance regarding member role accreditation or profile moderation.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
-
-  const handleAccountOfficerConsultation = () => {
-    const isArabic = isRTL;
-    const text = isArabic
-      ? 'مرحباً، أود استشارة مسؤول الحسابات المعتمد بخصوص توثيق هوية العضو وضمان العمليات.'
-      : 'Hello SteedMarket Account Officer, I need consultation regarding member verification status and KYC escrow compliance.';
-    try {
-      const res = Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(text)}`);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
   const update = (key, value) => {
     setForm((p) => ({ ...p, [key]: value }));
@@ -196,16 +171,7 @@ export default function AdminEditUserScreen({ route, navigation }) {
           </View>
         </View>
 
-        <TouchableOpacity
-          testID="admin-edit-user-hotline-btn"
-          style={styles.headerHotlineBtn}
-          onPress={handleUserComplianceHotline}
-          activeOpacity={0.8}
-          accessibilityLabel="User Compliance WhatsApp Hotline"
-        >
-          <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-        </TouchableOpacity>
-      </View>
+        </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Member Profile Overview Card */}
@@ -313,19 +279,6 @@ export default function AdminEditUserScreen({ route, navigation }) {
               </Text>
             </View>
           </View>
-
-          {/* 1-Tap WhatsApp Account Officer consultation button */}
-          <TouchableOpacity
-            testID="admin-user-officer-consult-btn"
-            style={[styles.accreditationConsultBtn, isRTL && styles.rowRTL]}
-            onPress={handleAccountOfficerConsultation}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-whatsapp" size={15} color="#25D366" />
-            <Text style={styles.accreditationConsultBtnText}>
-              {isRTL ? 'استشارة مسؤول توثيق الهوية والامتثال' : 'Consult Member Compliance Officer'}
-            </Text>
-          </TouchableOpacity>
         </View>
 
         {/* Member Information Section */}

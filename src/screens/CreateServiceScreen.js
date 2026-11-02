@@ -144,26 +144,6 @@ export default function CreateServiceScreen({ navigation, route, initialValues =
     setLocationResults([]);
   };
 
-  const handleConciergeInquiry = () => {
-    const query = isArabic
-      ? 'مرحباً، أود استشارة فريق SteedMarket بشأن توثيق ونشر خدمة الفروسية الخاصة بي (إيواء، تدريب، أو نقل).'
-      : 'Hello, I would like concierge assistance with equine service verification, stabling inspection, or trainer accreditation on SteedMarket.';
-    const url = `https://wa.me/971500000000?text=${encodeURIComponent(query)}`;
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handleLicensingConcierge = () => {
-    const text = isArabic
-      ? 'مرحباً ستيد ماركت، أود استشارة أخصائي اعتماد وتوثيق التراخيص الرسمية وتصاريح نقل الخيل والإيواء المعتمد لنشر الخدمة في المنصة.'
-      : 'Hello SteedMarket, I would like to consult an equine compliance specialist regarding licensing, EEF accreditation, and transit permits for my service listing.';
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
 
   const handleSubmit = async () => {
@@ -259,16 +239,7 @@ export default function CreateServiceScreen({ navigation, route, initialValues =
                 {isArabic ? 'إيواء، نقل خيل، تدريب، وبيطرة' : 'Stabling, transport, training & veterinary'}
               </Text>
             </View>
-            <TouchableOpacity
-              testID="create-service-header-concierge-btn"
-              style={styles.headerConciergeBtn}
-              onPress={handleConciergeInquiry}
-              accessibilityRole="button"
-              accessibilityLabel="WhatsApp Concierge"
-            >
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-            </TouchableOpacity>
-          </View>
+            </View>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -296,21 +267,6 @@ export default function CreateServiceScreen({ navigation, route, initialValues =
           </View>
 
           {/* 1-Tap Equine Service Accreditation & Licensing Concierge */}
-          <TouchableOpacity
-            testID="seller-service-licensing-btn"
-            style={[styles.licensingSpecialistBtn, isRTL && styles.rowRTL]}
-            onPress={handleLicensingConcierge}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="ribbon" size={16} color="#1E40AF" />
-            <Text style={[styles.licensingSpecialistBtnText, isRTL && styles.textRTL]}>
-              {isArabic
-                ? 'استشارة اعتماد وتوثيق التراخيص البيطرية وخدمات النقل عبر واتساب'
-                : 'Consult Equine Licensing, EEF & Transit Accreditation via WhatsApp'}
-            </Text>
-            <Ionicons name="logo-whatsapp" size={16} color="#25D366" />
-          </TouchableOpacity>
-
           {/* Service Title */}
           <View style={styles.inputGroup}>
             <Text style={[styles.label, isRTL && styles.textRTL]}>
@@ -581,17 +537,7 @@ export default function CreateServiceScreen({ navigation, route, initialValues =
               </View>
             </View>
 
-            <TouchableOpacity
-              testID="create-service-concierge-btn"
-              style={[styles.conciergeConsultBtn, isRTL && styles.rowRTL]}
-              onPress={handleConciergeInquiry}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="logo-whatsapp" size={17} color="#25D366" />
-              <Text style={styles.conciergeConsultBtnText}>
-                {isArabic ? 'مستشار توثيق واعتماد الخدمات عبر واتساب' : 'VIP Service Concierge on WhatsApp'}
-              </Text>
-            </TouchableOpacity>
+            
           </View>
 
           {/* Submit Button */}

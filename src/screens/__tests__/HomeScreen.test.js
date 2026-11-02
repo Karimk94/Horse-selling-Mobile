@@ -46,18 +46,13 @@ describe('HomeScreen flagship discovery catalog & regional stabling', () => {
     apiService.getHorses.mockResolvedValue({ data: { horses: [], total: 0 } });
   });
 
-  it('returns to Browse hub from back button and navigates to CreateListing from header button', async () => {
+  it('returns to Browse hub from back button', async () => {
     const mockGoBack = jest.fn();
     const mockNavigate = jest.fn();
     const screen = render(<HomeScreen navigation={{ goBack: mockGoBack, navigate: mockNavigate }} />);
 
     fireEvent.press(screen.getByTestId('horse-list-back-button'));
     expect(mockGoBack).toHaveBeenCalledTimes(1);
-
-    const createButton = screen.getByTestId('horse-list-create-button');
-    expect(createButton).toBeTruthy();
-    fireEvent.press(createButton);
-    expect(mockNavigate).toHaveBeenCalledWith('CreateListing');
   });
 
   it('opens filter modal when header filter button is pressed', async () => {
@@ -188,44 +183,14 @@ describe('HomeScreen flagship discovery catalog & regional stabling', () => {
     });
   });
 
-  it('renders VIP accreditation badge and triggers broker hotline from header', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const screen = render(<HomeScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />);
-
-    expect(screen.getByTestId('horse-vip-badge')).toBeTruthy();
-    const hotlineBtn = screen.getByTestId('horse-header-hotline-btn');
-    expect(hotlineBtn).toBeTruthy();
-
-    fireEvent.press(hotlineBtn);
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
+  it('renders VIP accreditation badge in header', async () => {
+    const { getByTestId, queryByTestId } = render(<HomeScreen navigation={{ navigate: jest.fn(), goBack: jest.fn() }} route={{ params: {} }} />);
+    await waitFor(() => {
+      expect(getByTestId('horse-vip-badge')).toBeTruthy();
+      expect(queryByTestId('horse-header-hotline-btn')).toBeNull();
+    });
   });
 
-  it('renders certified equine escrow & vet inspection ribbon and triggers consultation on tap', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
 
-    const screen = render(<HomeScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />);
-
-    const escrowBanner = screen.getByTestId('horse-escrow-banner');
-    expect(escrowBanner).toBeTruthy();
-
-    fireEvent.press(escrowBanner);
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
-
-  it('handles bespoke horse sourcing WhatsApp inquiry in empty state', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-
-    const screen = render(<HomeScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() }} />);
-
-    const emptyConciergeBtn = await screen.findByTestId('horse-empty-concierge-btn');
-    expect(emptyConciergeBtn).toBeTruthy();
-
-    fireEvent.press(emptyConciergeBtn);
-    expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971500000000'));
-    openSpy.mockRestore();
-  });
 });
 

@@ -156,11 +156,6 @@ describe('OfferHistorySheet', () => {
     fireEvent.press(screen.getByTestId('offer-card-offer-1'));
 
     expect(screen.getByText('offerDetails')).toBeTruthy();
-    expect(screen.getByTestId('whatsapp-offer-button')).toBeTruthy();
-
-    fireEvent.press(screen.getByTestId('whatsapp-offer-button'));
-
-    expect(openURL).toHaveBeenCalledWith(expect.stringContaining('https://wa.me/971501234567?text='));
     openURL.mockRestore();
   });
 
@@ -239,98 +234,6 @@ describe('OfferHistorySheet', () => {
     });
   });
 
-  it('renders VIP governance badge and triggers concierge hotline from header', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
 
-    const screen = render(
-      <OfferHistorySheet
-        horseId="horse-10"
-        horseTitle="Desert Wind"
-        listingPrice={100000}
-        isVisible={true}
-        onClose={jest.fn()}
-        userRole="buyer"
-      />
-    );
 
-    await waitFor(() => {
-      expect(screen.getByText('VIP ESCROW & OFFER GOVERNANCE')).toBeTruthy();
-      expect(screen.getByTestId('offer-header-hotline-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('offer-header-hotline-btn'));
-    expect(openURL).toHaveBeenCalledWith(
-      expect.stringContaining('https://wa.me/971500000000?text=')
-    );
-    expect(openURL).toHaveBeenCalledWith(
-      expect.stringContaining(encodeURIComponent('Desert Wind'))
-    );
-    openURL.mockRestore();
-  });
-
-  it('renders VIP escrow guarantee card in offer details and triggers escrow consultation', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
-
-    const screen = render(
-      <OfferHistorySheet
-        horseId="horse-10"
-        horseTitle="Desert Wind"
-        listingPrice={100000}
-        isVisible={true}
-        onClose={jest.fn()}
-        userRole="buyer"
-      />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('offer-card-offer-1')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('offer-card-offer-1'));
-
-    expect(screen.getByTestId('offer-escrow-guarantee-card')).toBeTruthy();
-    expect(screen.getByText('STEEDMARKET VIP ESCROW GUARANTEE')).toBeTruthy();
-    expect(screen.getByText('Protected Equine Escrow Settlement')).toBeTruthy();
-
-    const escrowBtn = screen.getByTestId('offer-concierge-escrow-btn');
-    expect(escrowBtn).toBeTruthy();
-
-    fireEvent.press(escrowBtn);
-    expect(openURL).toHaveBeenCalledWith(
-      expect.stringContaining('https://wa.me/971500000000?text=')
-    );
-    expect(openURL).toHaveBeenCalledWith(
-      expect.stringContaining(encodeURIComponent('80,000'))
-    );
-    openURL.mockRestore();
-  });
-
-  it('renders valuation concierge button in empty state and launches WhatsApp', async () => {
-    apiService.getMyOffers.mockResolvedValue({ data: { offers: [] } });
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue();
-
-    const screen = render(
-      <OfferHistorySheet
-        horseId="horse-10"
-        horseTitle="Desert Wind"
-        listingPrice={100000}
-        isVisible={true}
-        onClose={jest.fn()}
-        userRole="buyer"
-      />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('offer-empty-concierge-btn')).toBeTruthy();
-    });
-
-    fireEvent.press(screen.getByTestId('offer-empty-concierge-btn'));
-    expect(openURL).toHaveBeenCalledWith(
-      expect.stringContaining('https://wa.me/971500000000?text=')
-    );
-    expect(openURL).toHaveBeenCalledWith(
-      expect.stringContaining(encodeURIComponent('Desert Wind'))
-    );
-    openURL.mockRestore();
-  });
 });

@@ -25,7 +25,7 @@ import DetailActionBar from '../components/DetailActionBar';
 import SellerInfoCard from '../components/SellerInfoCard';
 import BrandMark from '../components/BrandMark';
 import { COLORS, SPACING, RADIUS, FONTS, SHADOWS } from '../config/theme';
-import { toTelephoneNumber, toWhatsAppNumber } from '../utils/phoneNumbers';
+import { toTelephoneNumber } from '../utils/phoneNumbers';
 
 const { width } = Dimensions.get('window');
 
@@ -81,20 +81,6 @@ export default function ServiceDetailScreen({ route, navigation }) {
     }
   };
 
-  const handleWhatsApp = () => {
-    const phone = item?.provider?.phone_number || item?.provider?.profile?.phone_number;
-    if (phone) {
-      const cleanPhone = toWhatsAppNumber(phone);
-      const msg = encodeURIComponent(
-        isArabic
-          ? `مرحباً، أود الاستفسار عن خدمتك: ${item.title}`
-          : `Hello, I am inquiring about your service: ${item.title}`
-      );
-      Linking.openURL(`https://wa.me/${cleanPhone}?text=${msg}`);
-    } else {
-      Alert.alert(t('error') || 'Error', isArabic ? 'رقم الهاتف غير متوفر.' : 'Phone number not available.');
-    }
-  };
 
   const handleShare = async () => {
     if (!item) return;
@@ -112,85 +98,9 @@ export default function ServiceDetailScreen({ route, navigation }) {
     }
   };
 
-  const handlePassportShareWhatsApp = () => {
-    if (!item) return;
-    const priceText = item.price ? `${Number(item.price).toLocaleString()} AED` : 'Quote on Request';
-    const text = isArabic
-      ? `🏇 *جواز توثيق خدمات الفروسية - ستيد ماركت*\n*الخدمة:* ${item.title}\n*الموقع:* ${item.location_text || 'الإمارات'}\n*السعر:* ${priceText}\n*رقم التوثيق:* #SM-SRV-${String(item.id).slice(0, 6).toUpperCase()}\nhttps://steedmarket.ae/services/${item.id}`
-      : `🏇 *SteedMarket Equine Service Passport*\n*Service:* ${item.title}\n*Location:* ${item.location_text || 'UAE'}\n*Rate:* ${priceText}\n*Serial:* #SM-SRV-${String(item.id).slice(0, 6).toUpperCase()}\nhttps://steedmarket.ae/services/${item.id}`;
-    Linking.openURL(`whatsapp://send?text=${encodeURIComponent(text)}`);
-  };
 
-  const handleServiceCoordinatorHotline = () => {
-    const text = isArabic
-      ? `مرحباً منسق خدمات ستيد ماركت، أود المساعدة في تنسيق وحجز وضمان خدمة "${item.title}" (كود: #SM-SRV-${String(item.id).slice(0, 6).toUpperCase()}).`
-      : `Hello SteedMarket Service Coordinator, I would like assistance coordinating, booking, and escrow securing service "${item.title}" (Ref: #SM-SRV-${String(item.id).slice(0, 6).toUpperCase()}).`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
-  const handleEscrowConsultation = () => {
-    const text = isArabic
-      ? `مرحباً ستيد ماركت، أود تفعيل خدمة حساب الضمان وحماية حجز الخدمات (Escrow Service Protection) لخدمة "${item.title}".`
-      : `Hello SteedMarket, I would like to activate Certified Escrow Service Protection for booking "${item.title}".`;
-    const waUrl = `https://wa.me/971500000000?text=${encodeURIComponent(text)}`;
-    try {
-      const res = Linking.openURL(waUrl);
-      if (res && typeof res.catch === 'function') {
-        res.catch(() => {});
-      }
-    } catch (e) {}
-  };
 
-  const handlePresetInquiry = (presetType) => {
-    const phone = item?.provider?.phone_number || item?.provider?.profile?.phone_number;
-    if (!phone) {
-      Alert.alert(t('error') || 'Error', isArabic ? 'رقم الهاتف غير متوفر.' : 'Phone number not available.');
-      return;
-    }
-    const cleanPhone = toWhatsAppNumber(phone);
-    const priceText = item.price ? `${Number(item.price).toLocaleString()} ${t('currencyAed') || 'AED'}` : '';
-    let msg = '';
-
-    switch (presetType) {
-      case 'availability':
-        msg = isArabic
-          ? `مرحباً، بخصوص خدمة "${item.title}" (${priceText}):\n🗓️ ما هو أقرب موعد متاح لديكم لتقديم الخدمة وحجز موعد؟`
-          : `Hello! Regarding your service "${item.title}" (${priceText}):\n🗓️ What is your earliest availability for this service?`;
-        break;
-      case 'area':
-        msg = isArabic
-          ? `مرحباً، أود الاستفسار عن نطاق خدمة "${item.title}":\n📍 هل تغطون منطقة وإسطبلات موقعي في الإمارات؟`
-          : `Hello! Inquiring about service coverage for "${item.title}":\n📍 Do you cover my barn location in the UAE?`;
-        break;
-      case 'quote':
-        msg = isArabic
-          ? `مرحباً، بخصوص "${item.title}":\n💼 هل يمكن تزويدي بعرض سعر وتفاصيل الباقة لعدد من الخيول؟`
-          : `Hello! Regarding "${item.title}":\n💼 Could you please share a detailed custom quote and package details?`;
-        break;
-      case 'chat':
-        msg = isArabic
-          ? `مرحباً، أود الاستفسار عن تفاصيل وحجز خدمة: ${item.title}`
-          : `Hello! I would like to inquire about booking your service: ${item.title}`;
-        break;
-      case 'escrow':
-        msg = isArabic
-          ? `مرحباً، بخصوص خدمة "${item.title}" (${priceText}):\n🛡️ أود الحجز عبر نظام الضمان المالي المعتمد لستيد ماركت لضمان حقوق الطرفين.`
-          : `Hello! Regarding your service "${item.title}" (${priceText}):\n🛡️ I would like to book through SteedMarket Certified Escrow Protection to secure milestone payments.`;
-        break;
-      default:
-        msg = isArabic
-          ? `مرحباً، أود الاستفسار عن خدمتك: ${item.title}`
-          : `Hello, I am inquiring about your service: ${item.title}`;
-    }
-
-    Linking.openURL(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`);
-  };
 
   const handleSendInquiry = async () => {
     if (!inquirerName.trim() || !inquirerPhone.trim()) {
@@ -338,15 +248,6 @@ export default function ServiceDetailScreen({ route, navigation }) {
 
             <View style={[styles.floatingHeaderRight, isRTL && styles.rowRTL]}>
               <TouchableOpacity
-                testID="service-broker-hotline-btn"
-                style={styles.floatingHotlineBtn}
-                onPress={handleServiceCoordinatorHotline}
-                accessibilityLabel="Service Coordinator WhatsApp Hotline"
-              >
-                <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
                 testID="service-share-button"
                 style={styles.floatingHeaderBtn}
                 onPress={handleShare}
@@ -430,27 +331,6 @@ export default function ServiceDetailScreen({ route, navigation }) {
           </View>
 
           {/* VIP Certified Service Escrow & Booking Ribbon */}
-          <TouchableOpacity
-            testID="service-detail-escrow-banner"
-            style={[styles.escrowBanner, isRTL && styles.rowRTL]}
-            onPress={handleEscrowConsultation}
-            activeOpacity={0.88}
-          >
-            <View style={styles.escrowShieldIconWrap}>
-              <Ionicons name="shield-checkmark" size={18} color="#C5A059" />
-            </View>
-            <View style={styles.escrowBannerTextCol}>
-              <Text style={[styles.escrowBannerTitle, isRTL && styles.textRTL]}>
-                {isArabic ? 'ضمان مالي وتأمين معتمد لحجز الخدمات' : 'VIP Certified Escrow & Booking Shield'}
-              </Text>
-              <Text style={[styles.escrowBannerSub, isRTL && styles.textRTL]}>
-                {isArabic
-                  ? 'حجز الدفعات مرحلياً حتى إتمام تقديم الخدمة ورضا مالك الخيل'
-                  : 'Milestone escrow payment protection until full service completion'}
-              </Text>
-            </View>
-            <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
-          </TouchableOpacity>
 
           {/* Working Schedule & Availability Calendar */}
           {item.availability_calendar && (
@@ -553,17 +433,6 @@ export default function ServiceDetailScreen({ route, navigation }) {
             {/* Passport Quick Export Actions */}
             <View style={[styles.passportActionsRow, isRTL && styles.rowRTL]}>
               <TouchableOpacity
-                testID="service-passport-share-whatsapp-btn"
-                style={styles.passportWhatsAppBtn}
-                onPress={handlePassportShareWhatsApp}
-              >
-                <Ionicons name="logo-whatsapp" size={15} color={COLORS.white} />
-                <Text style={styles.passportWhatsAppText}>
-                  {isArabic ? 'مشاركة الجواز عبر واتساب' : 'WhatsApp Passport'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
                 testID="service-passport-export-sheet-btn"
                 style={styles.passportExportBtn}
                 onPress={handleShare}
@@ -577,88 +446,6 @@ export default function ServiceDetailScreen({ route, navigation }) {
           </View>
 
           {/* Smart Inquiry Assistant for Services */}
-          <View style={styles.inquiryCard}>
-            <View style={[styles.inquiryCardHeader, isRTL && styles.rowRTL]}>
-              <View style={styles.inquiryIconWrap}>
-                <Ionicons name="chatbubbles" size={20} color={COLORS.primary} />
-              </View>
-              <View style={styles.inquiryHeaderTexts}>
-                <Text style={[styles.inquiryCardTitle, isRTL && styles.textRTL]}>
-                  {t('inquiryAssistantTitle') || (isArabic ? 'المساعد الذكي للاستفسار السريع' : 'Smart Inquiry Assistant')}
-                </Text>
-                <Text style={[styles.inquiryCardSub, isRTL && styles.textRTL]}>
-                  {t('inquiryAssistantSub') || (isArabic ? 'رسائل مهنية جاهزة للاستفسار والحجز بنقرة واحدة عبر واتساب' : '1-tap professional inquiry presets on WhatsApp')}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.inquiryChipsGrid}>
-              <TouchableOpacity
-                testID="inquiry-chip-availability"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('availability')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🗓️</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {t('inquiryServiceAvailability') || (isArabic ? 'أقرب موعد متاح للحجز' : 'Earliest availability')}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-area"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('area')}
-              >
-                <Text style={styles.inquiryPresetIcon}>📍</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {t('inquiryServiceArea') || (isArabic ? 'نطاق الخدمة والإسطبلات المغطاة' : 'Service area & stables coverage')}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-quote"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('quote')}
-              >
-                <Text style={styles.inquiryPresetIcon}>💼</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {t('inquiryServiceQuote') || (isArabic ? 'طلب عرض سعر خاص ومخصص' : 'Custom quote & fleet packages')}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-chat"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('chat')}
-              >
-                <Text style={styles.inquiryPresetIcon}>💬</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'محادثة مباشرة مع المزود' : 'Direct consultation on WhatsApp'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="inquiry-chip-escrow"
-                style={[styles.inquiryPresetBtn, isRTL && styles.rowRTL]}
-                activeOpacity={0.8}
-                onPress={() => handlePresetInquiry('escrow')}
-              >
-                <Text style={styles.inquiryPresetIcon}>🛡️</Text>
-                <Text style={[styles.inquiryPresetText, isRTL && styles.textRTL]}>
-                  {isArabic ? 'حساب الضمان والتأمين' : 'Escrow & Service Guarantee'}
-                </Text>
-                <Ionicons name="logo-whatsapp" size={16} color="#16a34a" />
-              </TouchableOpacity>
-            </View>
-          </View>
 
           {/* SteedMarket Equine Service Guarantee Card */}
           <View style={styles.protectionCard}>

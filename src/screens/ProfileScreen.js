@@ -235,7 +235,7 @@ export default function ProfileScreen({ navigation }) {
     const msg = isArabic
       ? 'مرحباً، أحتاج إلى استشارة أو مساعدة بخصوص حسابي أو إعلاناتي على ستيد ماركت.'
       : 'Hello SteedMarket Concierge, I need assistance regarding my profile or listings.';
-    Linking.openURL(`https://wa.me/971500000000?text=${encodeURIComponent(msg)}`).catch(() => {});
+    Linking.openURL(`https://wa.me/971509689996?text=${encodeURIComponent(msg)}`).catch(() => {});
   };
 
   if (!isAuthenticated) {
