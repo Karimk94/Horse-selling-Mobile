@@ -1,7 +1,8 @@
 import React from 'react';
-import { render, waitFor, fireEvent } from '@testing-library/react-native';
+import { render, waitFor, fireEvent, within } from '@testing-library/react-native';
 import MarketplaceHomeScreen from '../MarketplaceHomeScreen';
 import * as apiService from '../../services/api';
+import { COLORS } from '../../config/theme';
 
 jest.mock('../../services/api', () => ({
   getEquipmentList: jest.fn(),
@@ -166,5 +167,48 @@ describe('MarketplaceHomeScreen', () => {
 
     fireEvent.press(screen.getByTestId('see-all-services-btn'));
     expect(navigate).toHaveBeenCalledWith('ServiceListScreen');
+  });
+
+  it('renders white outline module icons when unselected and solid white filled icons when selected', async () => {
+    const filledLogo = require('../../../assets/logo.png');
+    const outlineLogo = require('../../../assets/logo-outline.png');
+
+    const screen = render(
+      <MarketplaceHomeScreen navigation={{ navigate: jest.fn() }} route={{ params: { language: 'en' } }} />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('module-card-horses')).toBeTruthy();
+    });
+
+    // Default state: horses is selected (solid white), other three are outline icons
+    const getHorseImg = () => within(screen.getByTestId('module-card-horses')).getByLabelText('SteedMarket Logo');
+    expect(getHorseImg().props.source).toEqual(filledLogo);
+    expect(getHorseImg().props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ tintColor: COLORS.white })])
+    );
+    expect(within(screen.getByTestId('module-card-equipment')).getByText('shield-outline')).toBeTruthy();
+    expect(within(screen.getByTestId('module-card-rider_gear')).getByText('shirt-outline')).toBeTruthy();
+    expect(within(screen.getByTestId('module-card-services')).getByText('construct-outline')).toBeTruthy();
+
+    // Select Equipment: horses switches to white outline, equipment switches to filled shield
+    fireEvent.press(screen.getByTestId('marketplace-scope-equipment'));
+    expect(getHorseImg().props.source).toEqual(outlineLogo);
+    expect(getHorseImg().props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ tintColor: COLORS.white })])
+    );
+    expect(within(screen.getByTestId('module-card-equipment')).getByText('shield')).toBeTruthy();
+    expect(within(screen.getByTestId('module-card-rider_gear')).getByText('shirt-outline')).toBeTruthy();
+    expect(within(screen.getByTestId('module-card-services')).getByText('construct-outline')).toBeTruthy();
+
+    // Select Rider Gear: rider_gear switches to filled shirt, equipment reverts to outline
+    fireEvent.press(screen.getByTestId('marketplace-scope-rider_gear'));
+    expect(within(screen.getByTestId('module-card-equipment')).getByText('shield-outline')).toBeTruthy();
+    expect(within(screen.getByTestId('module-card-rider_gear')).getByText('shirt')).toBeTruthy();
+
+    // Select Services: services switches to filled construct, rider_gear reverts to outline
+    fireEvent.press(screen.getByTestId('marketplace-scope-services'));
+    expect(within(screen.getByTestId('module-card-rider_gear')).getByText('shirt-outline')).toBeTruthy();
+    expect(within(screen.getByTestId('module-card-services')).getByText('construct')).toBeTruthy();
   });
 });

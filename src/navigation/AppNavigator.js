@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, SHADOWS, FONTS, RADIUS, SPACING } from '../config/theme';
+import { COLORS, SHADOWS, FONTS, FONT_FAMILY, RADIUS, SPACING } from '../config/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { navigationRef } from './navigationService';
@@ -224,6 +224,7 @@ function MainTabs() {
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textLight,
         tabBarLabelStyle: {
+          fontFamily: FONT_FAMILY.bold,
           fontSize: 11,
           fontWeight: '700',
           marginTop: -2,

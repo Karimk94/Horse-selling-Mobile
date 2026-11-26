@@ -46,7 +46,17 @@
     },
     "plugins": [
       "expo-status-bar",
-      "expo-font"
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Dubai-Regular.ttf",
+            "./assets/fonts/Dubai-Medium.ttf",
+            "./assets/fonts/Dubai-Bold.ttf",
+            "./assets/fonts/Dubai-Light.ttf"
+          ]
+        }
+      ]
     ]
   }
 }

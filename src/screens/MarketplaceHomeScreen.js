@@ -31,6 +31,7 @@ const MODULES = [
     subtitle_ar: 'خيول أصيلة ومعتمدة',
     subtitle_en: 'Purebreds & Sport Horses',
     icon: 'horse',
+    activeIcon: 'horse',
     screen: 'HomeMain',
   },
   {
@@ -40,6 +41,7 @@ const MODULES = [
     subtitle_ar: 'سروج ومعدات عناية',
     subtitle_en: 'Saddles, Tack & Care',
     icon: 'shield-outline',
+    activeIcon: 'shield',
     screen: 'EquipmentListScreen',
   },
   {
@@ -49,6 +51,7 @@ const MODULES = [
     subtitle_ar: 'أزياء وخوذ وأحذية',
     subtitle_en: 'Apparel, Helmets & Boots',
     icon: 'shirt-outline',
+    activeIcon: 'shirt',
     screen: 'RiderGearListScreen',
   },
   {
@@ -58,6 +61,7 @@ const MODULES = [
     subtitle_ar: 'إيواء وتدريب ونقل',
     subtitle_en: 'Boarding, Training & Transport',
     icon: 'construct-outline',
+    activeIcon: 'construct',
     screen: 'ServiceListScreen',
   },
 ];
@@ -357,11 +361,15 @@ export default function MarketplaceHomeScreen({ navigation }) {
                 <View style={[styles.moduleIconContainer, isSelected && styles.activeModuleIcon]}>
                   {m.id === 'horses' ? (
                     <>
-                      <BrandMark size={24} color={isSelected ? COLORS.white : COLORS.primary} />
+                      <BrandMark size={24} color={COLORS.white} outlined={!isSelected} />
                       <Text style={styles.srOnly}>horse</Text>
                     </>
                   ) : (
-                    <Ionicons name={m.icon} size={24} color={isSelected ? COLORS.white : COLORS.primary} />
+                    <Ionicons
+                      name={isSelected ? m.activeIcon : m.icon}
+                      size={24}
+                      color={COLORS.white}
+                    />
                   )}
                 </View>
                 <Text style={[styles.moduleTitle, isSelected && styles.activeModuleTitle]}>

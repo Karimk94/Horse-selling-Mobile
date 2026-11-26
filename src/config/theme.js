@@ -58,16 +58,23 @@ export const RADIUS = {
   full: 999,
 };
 
+export const FONT_FAMILY = {
+  regular: 'Dubai-Regular',
+  medium: 'Dubai-Medium',
+  bold: 'Dubai-Bold',
+  light: 'Dubai-Light',
+};
+
 export const FONTS = {
-  h1: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
-  h2: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
-  h3: { fontSize: 18, fontWeight: '600' },
-  body: { fontSize: 15, fontWeight: '400', lineHeight: 22 },
-  bodySmall: { fontSize: 13, fontWeight: '400', lineHeight: 18 },
-  caption: { fontSize: 11, fontWeight: '500', letterSpacing: 0.5, textTransform: 'uppercase' },
-  button: { fontSize: 16, fontWeight: '600' },
-  price: { fontSize: 20, fontWeight: '800' },
-  priceSm: { fontSize: 16, fontWeight: '700' },
+  h1: { fontFamily: FONT_FAMILY.bold, fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
+  h2: { fontFamily: FONT_FAMILY.bold, fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
+  h3: { fontFamily: FONT_FAMILY.medium, fontSize: 18, fontWeight: '600' },
+  body: { fontFamily: FONT_FAMILY.regular, fontSize: 15, fontWeight: '400', lineHeight: 22 },
+  bodySmall: { fontFamily: FONT_FAMILY.regular, fontSize: 13, fontWeight: '400', lineHeight: 18 },
+  caption: { fontFamily: FONT_FAMILY.medium, fontSize: 11, fontWeight: '500', letterSpacing: 0.5, textTransform: 'uppercase' },
+  button: { fontFamily: FONT_FAMILY.bold, fontSize: 16, fontWeight: '600' },
+  price: { fontFamily: FONT_FAMILY.bold, fontSize: 20, fontWeight: '800' },
+  priceSm: { fontFamily: FONT_FAMILY.bold, fontSize: 16, fontWeight: '700' },
 };
 
 export const SHADOWS = {

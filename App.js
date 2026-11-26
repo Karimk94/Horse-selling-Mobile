@@ -1,6 +1,8 @@
+import './src/config/fontSetup';
 import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { LanguageProvider } from './src/contexts/LanguageContext';
@@ -24,6 +26,13 @@ try {
 }
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    'Dubai-Regular': require('./assets/fonts/Dubai-Regular.ttf'),
+    'Dubai-Medium': require('./assets/fonts/Dubai-Medium.ttf'),
+    'Dubai-Bold': require('./assets/fonts/Dubai-Bold.ttf'),
+    'Dubai-Light': require('./assets/fonts/Dubai-Light.ttf'),
+    'Dubai': require('./assets/fonts/Dubai-Regular.ttf'),
+  });
 
   useEffect(() => {
     const handleNotificationOpen = async (response) => {
@@ -99,6 +108,10 @@ export default function App() {
       }
     };
   }, []);
+
+  if (!fontsLoaded) {
+    return null;
+  }
 
   return (
     <ErrorBoundary>

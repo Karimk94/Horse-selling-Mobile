@@ -3,8 +3,17 @@ import { Image, StyleSheet } from 'react-native';
 import { COLORS } from '../config/theme';
 
 const BRAND_LOGO = require('../../assets/logo.png');
+const BRAND_LOGO_OUTLINE = require('../../assets/logo-outline.png');
 
-export default function BrandMark({ size = 32, color, tintColor, style, resizeMode = 'contain' }) {
+/** Renders the SteedMarket horse mark, optionally as a white-line outline variant (`outlined`). */
+export default function BrandMark({
+  size = 32,
+  color,
+  tintColor,
+  outlined = false,
+  style,
+  resizeMode = 'contain',
+}) {
   // If an explicit light/white tint is desired (e.g. active tab), use it; otherwise show natural logo colors
   const activeTint =
     tintColor ||
@@ -19,7 +28,7 @@ export default function BrandMark({ size = 32, color, tintColor, style, resizeMo
 
   return (
     <Image
-      source={BRAND_LOGO}
+      source={outlined ? BRAND_LOGO_OUTLINE : BRAND_LOGO}
       style={[
         {
           width: size,
