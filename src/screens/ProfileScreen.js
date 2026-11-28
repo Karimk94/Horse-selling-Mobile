@@ -213,6 +213,8 @@ export default function ProfileScreen({ navigation }) {
         return isArabic ? 'قيد المراجعة' : 'Pending';
       case 'rejected':
         return isArabic ? 'مرفوض' : 'Rejected';
+      case 'sold':
+        return t('sold') || (isArabic ? 'مباع' : 'Sold');
       default:
         return '';
     }
@@ -888,6 +890,7 @@ export default function ProfileScreen({ navigation }) {
             horizontal
             inverted={isRTL}
             showsHorizontalScrollIndicator={false}
+            style={styles.filterPillsScroll}
             contentContainerStyle={styles.filterPillsRow}
           >
             {LISTING_FILTERS.map((f) => {
@@ -985,6 +988,7 @@ export default function ProfileScreen({ navigation }) {
                             item.status === 'approved' && styles.statusApproved,
                             item.status === 'pending_review' && styles.statusPending,
                             item.status === 'rejected' && styles.statusRejected,
+                            item.status === 'sold' && styles.statusSold,
                           ]}
                         >
                           <Text style={styles.genericStatusText}>{getStatusLabel(item.status)}</Text>
@@ -1704,7 +1708,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.primary,
   },
+  filterPillsScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   filterPillsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     marginBottom: SPACING.xs,
@@ -1794,6 +1804,9 @@ const styles = StyleSheet.create({
   },
   statusRejected: {
     backgroundColor: '#FEE2E2',
+  },
+  statusSold: {
+    backgroundColor: '#E5E7EB',
   },
   genericStatusText: {
     fontSize: 11,

@@ -95,5 +95,50 @@ describe('LoginScreen', () => {
     fireEvent.press(getByTestId('navigate-signup-button'));
     expect(navigate).toHaveBeenCalledWith('Signup');
   });
+
+  it('docks the sign-in button above the keyboard when the keyboard opens and submits cleanly', async () => {
+    const { act } = require('@testing-library/react-native');
+    const { Keyboard, Platform } = require('react-native');
+    const listeners = {};
+    const addListenerSpy = jest.spyOn(Keyboard, 'addListener').mockImplementation((event, cb) => {
+      listeners[event] = cb;
+      return { remove: jest.fn() };
+    });
+
+    mockSignIn.mockResolvedValueOnce({ access_token: 'test_token' });
+    const goBack = jest.fn();
+    const { getByTestId, queryByTestId } = render(
+      <LoginScreen navigation={{ goBack, canGoBack: () => true }} />
+    );
+
+    expect(queryByTestId('login-sticky-action-bar')).toBeNull();
+    expect(getByTestId('login-submit-button')).toBeTruthy();
+
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    act(() => {
+      listeners[showEvent]?.({ endCoordinates: { height: 300 } });
+    });
+
+    expect(getByTestId('login-sticky-action-bar')).toBeTruthy();
+    expect(getByTestId('login-submit-button')).toBeTruthy();
+
+    fireEvent.changeText(getByTestId('login-email-input'), 'rider@steedmarket.ae');
+    fireEvent.changeText(getByTestId('login-password-input'), 'SecurePass123');
+    fireEvent.press(getByTestId('login-submit-button'));
+
+    await waitFor(() => {
+      expect(mockSignIn).toHaveBeenCalledWith('rider@steedmarket.ae', 'SecurePass123');
+    });
+
+    act(() => {
+      listeners[hideEvent]?.();
+    });
+    expect(queryByTestId('login-sticky-action-bar')).toBeNull();
+    expect(getByTestId('login-submit-button')).toBeTruthy();
+
+    addListenerSpy.mockRestore();
+  });
 });
 

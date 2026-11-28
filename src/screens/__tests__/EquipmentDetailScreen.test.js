@@ -1,11 +1,20 @@
 import React from 'react';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
-import { Linking, Share } from 'react-native';
+import { Alert, Linking, Share } from 'react-native';
 import EquipmentDetailScreen from '../EquipmentDetailScreen';
 import * as apiService from '../../services/api';
 
+let mockOptionalUser = null;
+jest.mock('../../contexts/AuthContext', () => ({
+  useOptionalAuth: () => ({ user: mockOptionalUser }),
+}));
+
 jest.mock('../../services/api', () => ({
   getEquipmentDetail: jest.fn(),
+  markEquipmentSold: jest.fn(),
+  reopenEquipmentListing: jest.fn(),
+  restoreEquipmentListing: jest.fn(),
+  deleteEquipment: jest.fn(),
 }));
 
 const mockEquipment = {
@@ -207,6 +216,49 @@ describe('EquipmentDetailScreen', () => {
       expect(queryByTestId('inquiry-chip-delivery')).toBeNull();
       expect(queryByTestId('inquiry-chip-trial')).toBeNull();
       expect(queryByTestId('inquiry-chip-escrow')).toBeNull();
+      expect(queryByTestId('listing-owner-actions-card')).toBeNull();
     });
+  });
+
+  it('allows owner to mark equipment as sold and delete it', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    const goBack = jest.fn();
+    mockOptionalUser = { id: 'owner-1', role: 'seller' };
+    apiService.getEquipmentDetail.mockResolvedValue({
+      data: { ...mockEquipment, status: 'approved' },
+    });
+    apiService.markEquipmentSold.mockResolvedValue({
+      data: { ...mockEquipment, status: 'sold' },
+    });
+    apiService.deleteEquipment.mockResolvedValue({});
+
+    const { getByTestId } = render(
+      <EquipmentDetailScreen
+        navigation={{ goBack }}
+        route={{ params: { equipmentId: 'eq-101' } }}
+      />
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('listing-owner-mark-sold-btn')).toBeTruthy();
+    });
+
+    fireEvent.press(getByTestId('listing-owner-mark-sold-btn'));
+    await alertSpy.mock.calls[0][2][1].onPress();
+
+    await waitFor(() => {
+      expect(apiService.markEquipmentSold).toHaveBeenCalledWith('eq-101');
+      expect(getByTestId('listing-sold-pill')).toBeTruthy();
+    });
+
+    fireEvent.press(getByTestId('listing-owner-delete-btn'));
+    await alertSpy.mock.calls[1][2][1].onPress();
+
+    await waitFor(() => {
+      expect(apiService.deleteEquipment).toHaveBeenCalledWith('eq-101');
+      expect(goBack).toHaveBeenCalledTimes(1);
+    });
+    mockOptionalUser = null;
+    alertSpy.mockRestore();
   });
 });

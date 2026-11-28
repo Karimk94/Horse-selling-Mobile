@@ -592,8 +592,10 @@ export default function OffersScreen({ navigation }) {
 
       {/* Role Tabs */}
       <ScrollView
+        testID="offers-role-scroll"
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.filterScroll}
         contentContainerStyle={[styles.filterRow, isRTL && styles.rowRTL]}
       >
         {ROLE_OPTIONS.map((option) => (
@@ -625,8 +627,10 @@ export default function OffersScreen({ navigation }) {
 
       {/* Status Chips */}
       <ScrollView
+        testID="offers-status-scroll"
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.filterScroll}
         contentContainerStyle={[styles.filterRowCompact, isRTL && styles.rowRTL]}
       >
         {STATUS_OPTIONS.map((option) => (
@@ -906,22 +910,32 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textTransform: 'uppercase',
   },
+  filterScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.sm + 2,
-    gap: SPACING.sm,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.xs,
+    gap: SPACING.xs,
   },
   filterRowCompact: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.xs + 2,
+    paddingTop: SPACING.xs,
     paddingBottom: SPACING.xs,
-    gap: SPACING.sm,
+    gap: SPACING.xs,
   },
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs + 2,
+    alignSelf: 'center',
+    paddingHorizontal: SPACING.sm + 4,
+    paddingVertical: 6,
     borderRadius: RADIUS.full,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
@@ -944,9 +958,10 @@ const styles = StyleSheet.create({
   filterChipCompact: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'center',
     gap: 4,
     paddingHorizontal: SPACING.sm + 2,
-    paddingVertical: SPACING.xs,
+    paddingVertical: 5,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
@@ -1152,12 +1167,17 @@ const styles = StyleSheet.create({
   },
   quickRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: SPACING.xs,
   },
   quickBtn: {
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 0,
+    alignSelf: 'flex-start',
     borderRadius: RADIUS.md,
-    paddingVertical: SPACING.xs + 3,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs + 2,
     alignItems: 'center',
     justifyContent: 'center',
     ...SHADOWS.subtle,

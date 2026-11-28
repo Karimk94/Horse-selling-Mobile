@@ -4,9 +4,18 @@ import { Linking, Alert, Share } from 'react-native';
 import ServiceDetailScreen from '../ServiceDetailScreen';
 import * as apiService from '../../services/api';
 
+let mockOptionalUser = null;
+jest.mock('../../contexts/AuthContext', () => ({
+  useOptionalAuth: () => ({ user: mockOptionalUser }),
+}));
+
 jest.mock('../../services/api', () => ({
   getServiceDetail: jest.fn(),
   sendServiceInquiry: jest.fn(),
+  markServiceSold: jest.fn(),
+  reopenServiceListing: jest.fn(),
+  restoreServiceListing: jest.fn(),
+  deleteService: jest.fn(),
 }));
 
 const mockService = {
@@ -227,5 +236,37 @@ describe('ServiceDetailScreen', () => {
       expect(queryByTestId('inquiry-chip-chat')).toBeNull();
       expect(queryByTestId('inquiry-chip-escrow')).toBeNull();
     });
+  });
+
+  it('allows service provider to mark service sold and restore deleted service', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    mockOptionalUser = { id: 'prov-1', role: 'seller' };
+    apiService.getServiceDetail.mockResolvedValue({
+      data: { ...mockService, status: 'approved', deleted_at: null },
+    });
+    apiService.markServiceSold.mockResolvedValue({
+      data: { ...mockService, status: 'sold', deleted_at: null },
+    });
+
+    const { getByTestId } = render(
+      <ServiceDetailScreen
+        navigation={{ goBack: jest.fn() }}
+        route={{ params: { serviceId: 'srv-303' } }}
+      />
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('listing-owner-mark-sold-btn')).toBeTruthy();
+    });
+
+    fireEvent.press(getByTestId('listing-owner-mark-sold-btn'));
+    await alertSpy.mock.calls[0][2][1].onPress();
+
+    await waitFor(() => {
+      expect(apiService.markServiceSold).toHaveBeenCalledWith('srv-303');
+      expect(getByTestId('listing-sold-pill')).toBeTruthy();
+    });
+    mockOptionalUser = null;
+    alertSpy.mockRestore();
   });
 });

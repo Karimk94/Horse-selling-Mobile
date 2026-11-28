@@ -1,11 +1,20 @@
 import React from 'react';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
-import { Linking, Share } from 'react-native';
+import { Alert, Linking, Share } from 'react-native';
 import RiderGearDetailScreen from '../RiderGearDetailScreen';
 import * as apiService from '../../services/api';
 
+let mockOptionalUser = null;
+jest.mock('../../contexts/AuthContext', () => ({
+  useOptionalAuth: () => ({ user: mockOptionalUser }),
+}));
+
 jest.mock('../../services/api', () => ({
   getRiderGearDetail: jest.fn(),
+  markRiderGearSold: jest.fn(),
+  reopenRiderGearListing: jest.fn(),
+  restoreRiderGearListing: jest.fn(),
+  deleteRiderGear: jest.fn(),
 }));
 
 const mockRiderGear = {
@@ -202,5 +211,38 @@ describe('RiderGearDetailScreen', () => {
       expect(queryByTestId('inquiry-chip-fitting')).toBeNull();
       expect(queryByTestId('inquiry-chip-escrow')).toBeNull();
     });
+  });
+
+  it('allows admin to reopen sold rider gear listing', async () => {
+    mockOptionalUser = { id: 'admin-1', role: 'admin' };
+    apiService.getRiderGearDetail.mockResolvedValue({
+      data: { ...mockRiderGear, status: 'sold' },
+    });
+    apiService.reopenRiderGearListing.mockResolvedValue({
+      data: { ...mockRiderGear, status: 'approved' },
+    });
+
+    const { getByTestId, queryByTestId } = render(
+      <RiderGearDetailScreen
+        navigation={{ goBack: jest.fn() }}
+        route={{ params: { riderGearId: 'rg-202' } }}
+      />
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('listing-sold-pill')).toBeTruthy();
+      expect(getByTestId('listing-owner-reopen-btn')).toBeTruthy();
+    });
+
+    const { act } = require('@testing-library/react-native');
+    await act(async () => {
+      fireEvent.press(getByTestId('listing-owner-reopen-btn'));
+    });
+
+    await waitFor(() => {
+      expect(apiService.reopenRiderGearListing).toHaveBeenCalledWith('rg-202');
+      expect(queryByTestId('listing-sold-pill')).toBeNull();
+    });
+    mockOptionalUser = null;
   });
 });

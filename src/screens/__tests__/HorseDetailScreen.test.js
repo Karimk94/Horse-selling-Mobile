@@ -1,11 +1,22 @@
 import React from 'react';
+import { Alert, Linking, StyleSheet } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { Linking, StyleSheet } from 'react-native';
 import HorseDetailScreen from '../HorseDetailScreen';
+import * as apiService from '../../services/api';
+
+let mockAuthState = {
+  isAuthenticated: true,
+  user: { id: 'viewer-default', role: 'buyer' },
+};
 
 jest.mock('../../services/api', () => ({
   isFavorite: jest.fn().mockResolvedValue({ data: { is_favorite: false } }),
+  getHorse: jest.fn().mockResolvedValue({ data: null }),
   deleteHorseListing: jest.fn().mockResolvedValue({}),
+  deleteHorse: jest.fn().mockResolvedValue({}),
+  markHorseSold: jest.fn().mockResolvedValue({ data: { id: 'horse-101', status: 'sold' } }),
+  reopenHorseListing: jest.fn().mockResolvedValue({ data: { id: 'horse-101', status: 'approved' } }),
+  restoreHorseListing: jest.fn().mockResolvedValue({ data: { id: 'horse-101', status: 'approved', deleted_at: null } }),
   getOffers: jest.fn().mockResolvedValue({ data: [] }),
   createOffer: jest.fn().mockResolvedValue({}),
   getFavorites: jest.fn().mockResolvedValue({ data: [] }),
@@ -24,7 +35,7 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 jest.mock('../../contexts/AuthContext', () => ({
-  useAuth: () => ({ isAuthenticated: true }),
+  useAuth: () => mockAuthState,
 }));
 
 jest.mock('../../contexts/LanguageContext', () => ({
@@ -314,5 +325,118 @@ describe('HorseDetailScreen seller actions', () => {
     );
 
     expect(screen.queryByTestId('inquiry-chip-escrow')).toBeNull();
+  });
+
+  it('hides owner lifecycle actions for guests and unrelated buyers', () => {
+    mockAuthState = { isAuthenticated: false, user: null };
+    const guestScreen = render(
+      <HorseDetailScreen
+        navigation={{ navigate: jest.fn(), goBack: jest.fn() }}
+        route={{
+          params: {
+            horse: {
+              id: 'horse-200',
+              title: 'Noor Al Arabia',
+              price: 150000,
+              breed: 'Arabian',
+              gender: 'mare',
+              images: [],
+              status: 'approved',
+            },
+          },
+        }}
+      />
+    );
+    expect(guestScreen.queryByTestId('horse-owner-actions-card')).toBeNull();
+  });
+
+  it('allows owner to mark approved horse as sold and reopen it', async () => {
+    const { act } = require('@testing-library/react-native');
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => { });
+    try {
+      mockAuthState = { isAuthenticated: true, user: { id: 'owner-1', role: 'seller' } };
+      const baseHorse = {
+        id: 'horse-201',
+        title: 'Royal Mirage',
+        price: 200000,
+        breed: 'Arabian',
+        gender: 'stallion',
+        images: [],
+        status: 'approved',
+        owner: { id: 'owner-1', phone_number: '+971501112233' },
+      };
+      apiService.markHorseSold.mockResolvedValue({ data: { ...baseHorse, status: 'sold' } });
+      apiService.reopenHorseListing.mockResolvedValue({ data: { ...baseHorse, status: 'approved' } });
+
+      const { getByTestId, queryByTestId } = render(
+        <HorseDetailScreen
+          navigation={{ navigate: jest.fn(), goBack: jest.fn() }}
+          route={{ params: { horse: baseHorse } }}
+        />
+      );
+
+      fireEvent.press(getByTestId('horse-owner-mark-sold-btn'));
+      await act(async () => {
+        await alertSpy.mock.calls[0][2][1].onPress();
+      });
+
+      await waitFor(() => {
+        expect(apiService.markHorseSold).toHaveBeenCalledWith('horse-201');
+        expect(getByTestId('horse-sold-pill')).toBeTruthy();
+        expect(getByTestId('horse-owner-reopen-btn')).toBeTruthy();
+      });
+
+      await act(async () => {
+        fireEvent.press(getByTestId('horse-owner-reopen-btn'));
+      });
+      await waitFor(() => {
+        expect(apiService.reopenHorseListing).toHaveBeenCalledWith('horse-201');
+        expect(queryByTestId('horse-sold-pill')).toBeNull();
+      });
+    } finally {
+      alertSpy.mockRestore();
+    }
+  });
+
+  it('allows admin to soft-delete a non-owned horse listing', async () => {
+    const { act } = require('@testing-library/react-native');
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => { });
+    try {
+      const goBack = jest.fn();
+      mockAuthState = { isAuthenticated: true, user: { id: 'admin-9', role: 'admin' } };
+      apiService.deleteHorse.mockResolvedValue({});
+
+      const { getByTestId } = render(
+        <HorseDetailScreen
+          navigation={{ navigate: jest.fn(), goBack }}
+          route={{
+            params: {
+              horse: {
+                id: 'horse-202',
+                title: 'Desert Lightning',
+                price: 175000,
+                breed: 'Arabian',
+                gender: 'mare',
+                images: [],
+                status: 'approved',
+                owner: { id: 'other-seller', phone_number: '+971501112233' },
+              },
+            },
+          }}
+        />
+      );
+
+      fireEvent.press(getByTestId('horse-owner-delete-btn'));
+      await act(async () => {
+        await alertSpy.mock.calls[0][2][1].onPress();
+      });
+
+      await waitFor(() => {
+        expect(apiService.deleteHorse).toHaveBeenCalledWith('horse-202');
+        expect(goBack).toHaveBeenCalledTimes(1);
+      });
+    } finally {
+      alertSpy.mockRestore();
+    }
   });
 });

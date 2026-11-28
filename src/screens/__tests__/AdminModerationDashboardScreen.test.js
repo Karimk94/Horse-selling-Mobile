@@ -7,16 +7,34 @@ import * as apiService from '../../services/api';
 jest.mock('../../services/api', () => ({
   adminGetPendingEquipment: jest.fn(),
   adminGetRejectedEquipment: jest.fn(),
+  adminGetAllEquipment: jest.fn(),
+  adminGetDeletedEquipment: jest.fn(),
   adminApproveEquipment: jest.fn(),
   adminRejectEquipment: jest.fn(),
+  markEquipmentSold: jest.fn(),
+  reopenEquipmentListing: jest.fn(),
+  restoreEquipmentListing: jest.fn(),
+  deleteEquipment: jest.fn(),
   adminGetPendingRiderGear: jest.fn(),
   adminGetRejectedRiderGear: jest.fn(),
+  adminGetAllRiderGear: jest.fn(),
+  adminGetDeletedRiderGear: jest.fn(),
   adminApproveRiderGear: jest.fn(),
   adminRejectRiderGear: jest.fn(),
+  markRiderGearSold: jest.fn(),
+  reopenRiderGearListing: jest.fn(),
+  restoreRiderGearListing: jest.fn(),
+  deleteRiderGear: jest.fn(),
   adminGetPendingServices: jest.fn(),
   adminGetRejectedServices: jest.fn(),
+  adminGetAllServices: jest.fn(),
+  adminGetDeletedServices: jest.fn(),
   adminApproveService: jest.fn(),
   adminRejectService: jest.fn(),
+  markServiceSold: jest.fn(),
+  reopenServiceListing: jest.fn(),
+  restoreServiceListing: jest.fn(),
+  deleteService: jest.fn(),
 }));
 
 jest.mock('../../components/ToastProvider', () => ({
@@ -123,6 +141,71 @@ describe('AdminModerationDashboardScreen', () => {
     // Shield card is removed per admin requirements, escalation button removed
     expect(queryByTestId('moderation-standards-shield')).toBeNull();
     expect(queryByTestId('moderation-escalation-concierge-btn')).toBeNull();
+  });
+
+  it('supports approved, sold, and deleted filters with lifecycle actions', async () => {
+    const { Alert } = require('react-native');
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    apiService.adminGetAllEquipment.mockImplementation((_s, _l, status) => {
+      if (status === 'approved') {
+        return Promise.resolve({
+          data: {
+            items: [{ id: 'eq-app-1', title: 'Approved Bridle', price: 900, status: 'approved', images: [] }],
+            total: 1,
+          },
+        });
+      }
+      return Promise.resolve({
+        data: {
+          items: [{ id: 'eq-sold-1', title: 'Sold Saddle', price: 2100, status: 'sold', images: [] }],
+          total: 1,
+        },
+      });
+    });
+    apiService.adminGetDeletedEquipment.mockResolvedValue({
+      data: {
+        items: [{ id: 'eq-del-1', title: 'Deleted Stirrups', price: 400, status: 'approved', deleted_at: '2026-11-20T00:00:00Z', images: [] }],
+        total: 1,
+      },
+    });
+    apiService.markEquipmentSold.mockResolvedValue({});
+    apiService.reopenEquipmentListing.mockResolvedValue({});
+    apiService.restoreEquipmentListing.mockResolvedValue({});
+
+    const { getByTestId, getByText } = render(
+      <AdminModerationDashboardScreen navigation={{ navigate: jest.fn() }} route={{ params: {} }} />
+    );
+
+    fireEvent.press(getByTestId('filter-approved'));
+    await waitFor(() => {
+      expect(getByText('Approved Bridle')).toBeTruthy();
+      expect(getByTestId('admin-mark-sold-button-eq-app-1')).toBeTruthy();
+    });
+
+    fireEvent.press(getByTestId('admin-mark-sold-button-eq-app-1'));
+    await alertSpy.mock.calls[0][2][1].onPress();
+    await waitFor(() => {
+      expect(apiService.markEquipmentSold).toHaveBeenCalledWith('eq-app-1');
+    });
+
+    fireEvent.press(getByTestId('filter-sold'));
+    await waitFor(() => {
+      expect(getByTestId('admin-reopen-button-eq-sold-1')).toBeTruthy();
+    });
+    fireEvent.press(getByTestId('admin-reopen-button-eq-sold-1'));
+    await waitFor(() => {
+      expect(apiService.reopenEquipmentListing).toHaveBeenCalledWith('eq-sold-1');
+    });
+
+    fireEvent.press(getByTestId('filter-deleted'));
+    await waitFor(() => {
+      expect(getByTestId('admin-restore-button-eq-del-1')).toBeTruthy();
+    });
+    fireEvent.press(getByTestId('admin-restore-button-eq-del-1'));
+    await waitFor(() => {
+      expect(apiService.restoreEquipmentListing).toHaveBeenCalledWith('eq-del-1');
+    });
+    alertSpy.mockRestore();
   });
 });
 

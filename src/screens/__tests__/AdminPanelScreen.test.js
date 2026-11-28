@@ -55,6 +55,9 @@ jest.mock('../../services/api', () => ({
   adminBulkPurgeDeletedListings: jest.fn(),
   adminBulkRestoreListings: jest.fn(),
   restoreHorseListing: jest.fn(),
+  markHorseSold: jest.fn(),
+  reopenHorseListing: jest.fn(),
+  deleteHorse: jest.fn(),
   adminApproveListing: jest.fn(),
   adminRejectListing: jest.fn(),
   adminUpdateUser: jest.fn(),
@@ -269,5 +272,58 @@ describe('AdminPanelScreen purge confirmation', () => {
     });
 
 
+  });
+
+  it("allows admin to mark sold, reopen, and delete listings from listings tab", async () => {
+    const { act } = require('@testing-library/react-native');
+    apiService.adminGetDashboardSnapshot.mockReturnValue(null);
+    apiService.adminFetchDashboard.mockResolvedValue({
+      users: { users: [], total: 0 },
+      listings: {
+        listings: [
+          { id: 'h-app', title: 'Approved Horse', status: 'approved', price: 100000, breed: 'Arabian', images: [] },
+          { id: 'h-sold', title: 'Sold Horse', status: 'sold', price: 90000, breed: 'Arabian', images: [] },
+        ],
+        total: 2,
+      },
+      pendingListings: { listings: [], total: 0 },
+      deletedListings: { listings: [], total: 0 },
+      reviews: { reviews: [] },
+      securityStatus: { purge_confirm_token_strong: true, expiry_purge_enabled: true, restore_window_days: 30 },
+    });
+    apiService.markHorseSold.mockResolvedValue({});
+    apiService.reopenHorseListing.mockResolvedValue({});
+    apiService.deleteHorse.mockResolvedValue({});
+
+    const screen = render(<AdminPanelScreen navigation={navigation} initialTab="listings" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('admin-listing-mark-sold-btn-h-app')).toBeTruthy();
+      expect(screen.getByTestId('admin-listing-reopen-btn-h-sold')).toBeTruthy();
+      expect(screen.getByTestId('admin-listing-delete-btn-h-app')).toBeTruthy();
+    });
+
+    fireEvent.press(screen.getByTestId('admin-listing-mark-sold-btn-h-app'));
+    await act(async () => {
+      await Alert.alert.mock.calls[0][2][1].onPress();
+    });
+    await waitFor(() => {
+      expect(apiService.markHorseSold).toHaveBeenCalledWith('h-app');
+    });
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('admin-listing-reopen-btn-h-sold'));
+    });
+    await waitFor(() => {
+      expect(apiService.reopenHorseListing).toHaveBeenCalledWith('h-sold');
+    });
+
+    fireEvent.press(screen.getByTestId('admin-listing-delete-btn-h-app'));
+    await act(async () => {
+      await Alert.alert.mock.calls[1][2][1].onPress();
+    });
+    await waitFor(() => {
+      expect(apiService.deleteHorse).toHaveBeenCalledWith('h-app');
+    });
   });
 });

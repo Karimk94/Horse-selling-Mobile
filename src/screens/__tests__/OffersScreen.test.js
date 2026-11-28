@@ -354,4 +354,29 @@ describe('OffersScreen', () => {
       expect(screen.queryByTestId('offers-empty-concierge-btn')).toBeNull();
     });
   });
+
+  it('keeps filter chips and offer action buttons compact to fit their labels', async () => {
+    const { StyleSheet } = require('react-native');
+    apiService.getMyOffers.mockResolvedValue({
+      data: { offers: [buildOffer({ id: 'offer-compact-1' })], total: 1, has_more: false },
+    });
+
+    const screen = render(<OffersScreen navigation={navigation} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('offers-role-scroll')).toBeTruthy();
+      expect(screen.getByTestId('offer-accept-btn-offer-compact-1')).toBeTruthy();
+    });
+
+    const roleScrollStyle = StyleSheet.flatten(screen.getByTestId('offers-role-scroll').props.style);
+    const statusScrollStyle = StyleSheet.flatten(screen.getByTestId('offers-status-scroll').props.style);
+    const acceptBtnStyle = StyleSheet.flatten(screen.getByTestId('offer-accept-btn-offer-compact-1').props.style);
+    const roleChipStyle = StyleSheet.flatten(screen.getByTestId('offers-role-all').props.style);
+
+    expect(roleScrollStyle.flexGrow).toBe(0);
+    expect(statusScrollStyle.flexGrow).toBe(0);
+    expect(roleChipStyle.flex).toBeUndefined();
+    expect(acceptBtnStyle.flex).toBeUndefined();
+    expect(acceptBtnStyle.flexGrow).toBe(0);
+  });
 });

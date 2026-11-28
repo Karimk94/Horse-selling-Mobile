@@ -26,6 +26,7 @@ import { calculateHorseTrustScore } from '../utils/trustScore';
 import { extractApiErrorMessage } from '../utils/apiErrors';
 import { useToast } from '../components/ToastProvider';
 import SellerInfoCard from '../components/SellerInfoCard';
+import ListingOwnerActions from '../components/ListingOwnerActions';
 import OfferHistorySheet from '../components/OfferHistorySheet';
 import { toTelephoneNumber } from '../utils/phoneNumbers';
 import { resolveMediaUrl } from '../config/api';
@@ -53,6 +54,7 @@ export default function HorseDetailScreen({ route, navigation }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showOfferSheet, setShowOfferSheet] = useState(false);
   const [expandedPedigree, setExpandedPedigree] = useState(false);
+  const [markingSold, setMarkingSold] = useState(false);
   const [reopening, setReopening] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -139,9 +141,11 @@ export default function HorseDetailScreen({ route, navigation }) {
   const isDeleted = !!horse.deleted_at;
   const unavailableTitle = isSold ? t('sold') : t('error');
   const unavailableMessage = isDeleted ? t('listingUnavailable') : t('horseAlreadySold');
-  const canManageListing = horse.owner?.id === user?.id || user?.role === 'admin';
+  const ownerId = horse.owner?.id ?? horse.owner_id;
+  const canManageListing = Boolean(user?.id && ownerId && ownerId === user.id) || user?.role === 'admin';
   const canRestore = isDeleted && canManageListing;
-  const canReopen = isSold && (horse.owner?.id === user?.id || user?.role === 'admin');
+  const canReopen = isSold && !isDeleted && canManageListing;
+  const canMarkSold = horse.status === 'approved' && !isDeleted && canManageListing;
   const trust = calculateHorseTrustScore(horse);
 
   const headerOpacity = scrollY.interpolate({
@@ -231,15 +235,42 @@ export default function HorseDetailScreen({ route, navigation }) {
     }
   };
 
+  const handleMarkSoldListing = () => {
+    if (!canMarkSold || markingSold) return;
+
+    Alert.alert(
+      t('markSold'),
+      t('markSoldConfirm'),
+      [
+        { text: t('cancel'), style: 'cancel' },
+        {
+          text: t('markSold'),
+          onPress: async () => {
+            setMarkingSold(true);
+            try {
+              const res = await apiService.markHorseSold(horse.id);
+              setHorse(res?.data || { ...horse, status: 'sold' });
+              toast?.show?.(t('horseMarkedSold') || t('listingMarkedSold'), { type: 'success' });
+            } catch (error) {
+              toast?.show?.(extractApiErrorMessage(error, t('markSoldFailed')), { type: 'error' });
+            } finally {
+              setMarkingSold(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleReopenListing = async () => {
     if (!canReopen || reopening) return;
     setReopening(true);
     try {
-      await apiService.reopenHorseListing(horse.id);
-      toast.show(t('listingReopened'), { type: 'success' });
-      navigation.goBack();
+      const res = await apiService.reopenHorseListing(horse.id);
+      setHorse(res?.data || { ...horse, status: 'approved' });
+      toast?.show?.(t('listingReopened'), { type: 'success' });
     } catch (error) {
-      toast.show(extractApiErrorMessage(error, t('listingReopenFailed')), { type: 'error' });
+      toast?.show?.(extractApiErrorMessage(error, t('listingReopenFailed')), { type: 'error' });
     } finally {
       setReopening(false);
     }
@@ -260,11 +291,11 @@ export default function HorseDetailScreen({ route, navigation }) {
             setDeleting(true);
               try {
                 await apiService.deleteHorse(horse.id);
-                toast.show(t('listingDeleted'), { type: 'success' });
+                toast?.show?.(t('listingDeleted'), { type: 'success' });
                 navigation.goBack();
               } catch (error) {
-              toast.show(extractApiErrorMessage(error, t('listingDeleteFailed')), { type: 'error' });
-            } finally {
+                toast?.show?.(extractApiErrorMessage(error, t('listingDeleteFailed')), { type: 'error' });
+              } finally {
               setDeleting(false);
             }
           },
@@ -280,9 +311,9 @@ export default function HorseDetailScreen({ route, navigation }) {
     try {
       const res = await apiService.restoreHorseListing(horse.id);
       setHorse(res.data);
-      toast.show(t('listingRestored'), { type: 'success' });
+      toast?.show?.(t('listingRestored'), { type: 'success' });
     } catch (error) {
-      toast.show(extractApiErrorMessage(error, t('listingRestoreFailed')), { type: 'error' });
+      toast?.show?.(extractApiErrorMessage(error, t('listingRestoreFailed')), { type: 'error' });
     } finally {
       setRestoring(false);
     }
@@ -504,9 +535,16 @@ export default function HorseDetailScreen({ route, navigation }) {
             )}
 
             {isSold && (
-              <View style={[styles.soldPill, isRTL && styles.rowRTL]}>
+              <View testID="horse-sold-pill" style={[styles.soldPill, isRTL && styles.rowRTL]}>
                 <Ionicons name="checkmark-done-circle" size={16} color={COLORS.white} />
                 <Text style={styles.soldPillText}>{t('sold')}</Text>
+              </View>
+            )}
+
+            {isDeleted && (
+              <View testID="horse-deleted-pill" style={[styles.soldPill, styles.deletedPill, isRTL && styles.rowRTL]}>
+                <Ionicons name="trash-outline" size={16} color={COLORS.white} />
+                <Text style={styles.soldPillText}>{t('listingDeletedBadge')}</Text>
               </View>
             )}
 
@@ -921,62 +959,29 @@ export default function HorseDetailScreen({ route, navigation }) {
             </View>
           )}
 
-          {canReopen && (
-            <View style={styles.sectionCard}>
-              <TouchableOpacity
-                style={[styles.reopenBtn, isRTL && styles.rowRTL]}
-                onPress={handleReopenListing}
-                disabled={reopening}
-              >
-                {reopening ? (
-                  <ActivityIndicator size="small" color={COLORS.white} />
-                ) : (
-                  <>
-                    <Ionicons name="refresh-circle-outline" size={18} color={COLORS.white} />
-                    <Text style={styles.reopenBtnText}>{t('reopenListing')}</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {canRestore && (
-            <View style={styles.sectionCard}>
-              <TouchableOpacity
-                style={[styles.reopenBtn, isRTL && styles.rowRTL, restoring && styles.disabledActionBtn]}
-                onPress={handleRestoreListing}
-                disabled={restoring}
-              >
-                {restoring ? (
-                  <ActivityIndicator size="small" color={COLORS.white} />
-                ) : (
-                  <>
-                    <Ionicons name="return-up-back-outline" size={18} color={COLORS.white} />
-                    <Text style={styles.reopenBtnText}>{t('restoreListing')}</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {canManageListing && (
-            <View style={styles.sectionCard}>
-              <TouchableOpacity
-                style={[styles.deleteBtn, isRTL && styles.rowRTL, deleting && styles.disabledActionBtn]}
-                onPress={handleDeleteListing}
-                disabled={deleting}
-              >
-                {deleting ? (
-                  <ActivityIndicator size="small" color={COLORS.white} />
-                ) : (
-                  <>
-                    <Ionicons name="trash-outline" size={18} color={COLORS.white} />
-                    <Text style={styles.deleteBtnText}>{t('deleteListing')}</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
+          <ListingOwnerActions
+            canManage={canManageListing}
+            status={horse.status}
+            isDeleted={isDeleted}
+            loadingAction={
+              markingSold
+                ? 'sold'
+                : reopening
+                ? 'reopen'
+                : restoring
+                ? 'restore'
+                : deleting
+                ? 'delete'
+                : null
+            }
+            onMarkSold={handleMarkSoldListing}
+            onReopen={handleReopenListing}
+            onRestore={handleRestoreListing}
+            onDelete={handleDeleteListing}
+            isRTL={isRTL}
+            t={t}
+            testIDPrefix="horse-owner"
+          />
 
           {/* Description Card */}
           {horse.description && (
@@ -1325,6 +1330,9 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 3,
+  },
+  deletedPill: {
+    backgroundColor: COLORS.error,
   },
   soldPillText: {
     ...FONTS.caption,

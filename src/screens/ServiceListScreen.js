@@ -222,6 +222,12 @@ export default function ServiceListScreen({ navigation, route }) {
 
           {/* Badges overlay */}
           <View style={[styles.cardBadgesRow, isRTL && styles.rowRTL]}>
+            {item.status === 'sold' ? (
+              <View style={styles.soldBadge}>
+                <Text style={styles.soldBadgeText}>{t('sold') || (isArabic ? 'مباع' : 'Sold')}</Text>
+              </View>
+            ) : null}
+
             {categoryName ? (
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryBadgeText}>{categoryName}</Text>
@@ -1005,6 +1011,17 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     color: COLORS.accent,
+  },
+  soldBadge: {
+    backgroundColor: '#3E4B5B',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  soldBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: COLORS.white,
   },
   cardBody: {
     padding: 14,

@@ -15,9 +15,19 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { getEquipmentDetail } from '../services/api';
+import {
+  getEquipmentDetail,
+  markEquipmentSold,
+  reopenEquipmentListing,
+  restoreEquipmentListing,
+  deleteEquipment,
+} from '../services/api';
+import { useOptionalAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useToast } from '../components/ToastProvider';
+import useListingLifecycleActions from '../hooks/useListingLifecycleActions';
 import SellerInfoCard from '../components/SellerInfoCard';
+import ListingOwnerActions from '../components/ListingOwnerActions';
 import DetailActionBar from '../components/DetailActionBar';
 import BrandMark from '../components/BrandMark';
 import { COLORS, SPACING, RADIUS, FONTS, SHADOWS } from '../config/theme';
@@ -35,7 +45,33 @@ export default function EquipmentDetailScreen({ route, navigation }) {
   const heartScale = useRef(new Animated.Value(1)).current;
 
   const { language: currentLanguage, t, isRTL } = useLanguage();
+  const auth = useOptionalAuth();
+  const user = auth?.user;
+  const toast = useToast();
   const isArabic = currentLanguage === 'ar';
+
+  const {
+    isSold,
+    isDeleted,
+    canManageListing,
+    loadingAction,
+    showUnavailableAlert,
+    handleMarkSold,
+    handleReopen,
+    handleRestore,
+    handleDelete,
+  } = useListingLifecycleActions({
+    item,
+    setItem,
+    user,
+    t,
+    toast,
+    navigation,
+    onMarkSoldRequest: markEquipmentSold,
+    onReopenRequest: reopenEquipmentListing,
+    onRestoreRequest: restoreEquipmentListing,
+    onDeleteRequest: deleteEquipment,
+  });
 
   useEffect(() => {
     async function loadDetail() {
@@ -62,6 +98,10 @@ export default function EquipmentDetailScreen({ route, navigation }) {
   };
 
   const handleCallOwner = () => {
+    if (isSold || isDeleted) {
+      showUnavailableAlert();
+      return;
+    }
     const phone = item?.owner?.phone_number || item?.owner?.profile?.phone_number;
     if (phone) {
       Linking.openURL(`tel:${toTelephoneNumber(phone)}`);
@@ -245,6 +285,23 @@ export default function EquipmentDetailScreen({ route, navigation }) {
 
           <Text style={[styles.title, isRTL && styles.textRTL]}>{item.title}</Text>
 
+          {(isSold || isDeleted) && (
+            <View style={[styles.statusPillsRow, isRTL && styles.rowRTL]}>
+              {isSold && (
+                <View testID="listing-sold-pill" style={[styles.soldPill, isRTL && styles.rowRTL]}>
+                  <Ionicons name="checkmark-done-circle" size={14} color={COLORS.white} />
+                  <Text style={styles.soldPillText}>{t('sold') || (isArabic ? 'مباع' : 'Sold')}</Text>
+                </View>
+              )}
+              {isDeleted && (
+                <View testID="listing-deleted-pill" style={[styles.soldPill, styles.deletedPill, isRTL && styles.rowRTL]}>
+                  <Ionicons name="trash-outline" size={14} color={COLORS.white} />
+                  <Text style={styles.soldPillText}>{t('listingDeletedBadge') || (isArabic ? 'محذوف' : 'Deleted')}</Text>
+                </View>
+              )}
+            </View>
+          )}
+
           {item.brand && (
             <Text style={[styles.brand, isRTL && styles.textRTL]}>
               {isArabic ? 'العلامة التجارية: ' : 'Brand: '}
@@ -421,6 +478,20 @@ export default function EquipmentDetailScreen({ route, navigation }) {
           </View>
 
           <SellerInfoCard seller={item.owner} isRTL={isRTL} t={t} />
+
+          <ListingOwnerActions
+            canManage={canManageListing}
+            status={item.status}
+            isDeleted={isDeleted}
+            loadingAction={loadingAction}
+            onMarkSold={handleMarkSold}
+            onReopen={handleReopen}
+            onRestore={handleRestore}
+            onDelete={handleDelete}
+            isRTL={isRTL}
+            t={t}
+            testIDPrefix="listing-owner"
+          />
         </View>
       </ScrollView>
 
@@ -428,7 +499,14 @@ export default function EquipmentDetailScreen({ route, navigation }) {
       <DetailActionBar
         title={item.title}
         actions={[
-          { id: 'call', icon: 'call', label: t('callOwner') || (isArabic ? 'اتصال بالمالك' : 'Call Owner'), color: COLORS.primary, onPress: handleCallOwner },
+          {
+            id: 'call',
+            icon: 'call',
+            label: t('callOwner') || (isArabic ? 'اتصال بالمالك' : 'Call Owner'),
+            color: COLORS.primary,
+            inactive: isSold || isDeleted,
+            onPress: handleCallOwner,
+          },
         ]}
       />
     </SafeAreaView>
@@ -1012,6 +1090,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#7f1d1d',
     lineHeight: 18,
+  },
+  statusPillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.xs,
+    marginBottom: SPACING.sm,
+  },
+  soldPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#3E4B5B',
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.sm + 2,
+    paddingVertical: 4,
+  },
+  deletedPill: {
+    backgroundColor: COLORS.error,
+  },
+  soldPillText: {
+    ...FONTS.caption,
+    color: COLORS.white,
+    fontWeight: '700',
   },
   rowRTL: {
     flexDirection: 'row-reverse',

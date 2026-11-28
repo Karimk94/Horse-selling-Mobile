@@ -19,8 +19,10 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BrandMark from '../components/BrandMark';
+import ListingOwnerActions from '../components/ListingOwnerActions';
 import { COLORS, SPACING, RADIUS, FONTS, SHADOWS } from '../config/theme';
 import { useLanguage } from '../contexts/LanguageContext';
+import useListingLifecycleActions from '../hooks/useListingLifecycleActions';
 import * as apiService from '../services/api';
 import HORSE_BREEDS from '../data/horseBreeds';
 import { extractApiErrorMessage } from '../utils/apiErrors';
@@ -57,7 +59,7 @@ export default function AdminEditHorseScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
   const { t, isRTL, language } = useLanguage();
   const isArabic = language === 'ar';
-  const horse = route?.params?.horse || {};
+  const [horse, setHorse] = useState(route?.params?.horse || {});
 
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -83,6 +85,28 @@ export default function AdminEditHorseScreen({ route, navigation }) {
     vet_check_available: !!horse?.vet_check_available,
   });
   const toast = useToast();
+
+  const {
+    isDeleted: isHorseDeleted,
+    loadingAction: lifecycleLoadingAction,
+    handleMarkSold: handleMarkHorseSold,
+    handleReopen: handleReopenHorse,
+    handleRestore: handleRestoreHorse,
+    handleDelete: handleDeleteHorse,
+  } = useListingLifecycleActions({
+    item: horse,
+    setItem: setHorse,
+    user: { role: 'admin' },
+    t,
+    toast,
+    navigation,
+    soldSuccessKey: 'horseMarkedSold',
+    alreadySoldKey: 'horseAlreadySold',
+    onMarkSoldRequest: apiService.markHorseSold,
+    onReopenRequest: apiService.reopenHorseListing,
+    onRestoreRequest: apiService.restoreHorseListing,
+    onDeleteRequest: apiService.deleteHorse,
+  });
 
 
   const update = (key, value) => {
@@ -654,6 +678,23 @@ export default function AdminEditHorseScreen({ route, navigation }) {
             </View>
           )}
         </TouchableOpacity>
+
+        {Boolean(horse?.id) && (
+          <ListingOwnerActions
+            canManage={Boolean(horse?.id)}
+            status={horse.status}
+            isDeleted={isHorseDeleted}
+            loadingAction={lifecycleLoadingAction}
+            onMarkSold={handleMarkHorseSold}
+            onReopen={handleReopenHorse}
+            onRestore={handleRestoreHorse}
+            onDelete={handleDeleteHorse}
+            isRTL={isRTL}
+            t={t}
+            containerStyle={styles.lifecycleCard}
+            testIDPrefix="admin-horse-lifecycle"
+          />
+        )}
       </ScrollView>
 
       {/* Breed Search Modal */}
@@ -1259,6 +1300,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.accent,
     ...SHADOWS.medium,
+  },
+  lifecycleCard: {
+    marginTop: SPACING.md,
   },
   saveBtnInner: {
     flexDirection: 'row',

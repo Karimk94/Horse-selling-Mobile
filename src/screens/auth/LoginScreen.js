@@ -6,6 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   ScrollView,
   Animated,
@@ -28,9 +29,12 @@ export default function LoginScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [loginError, setLoginError] = useState('');
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [formCardY, setFormCardY] = useState(0);
   const toast = useToast();
 
-
+  const scrollViewRef = useRef(null);
+  const passwordInputRef = useRef(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
 
@@ -47,6 +51,17 @@ export default function LoginScreen({ navigation }) {
         useNativeDriver: true,
       }),
     ]).start();
+  }, []);
+
+  React.useEffect(() => {
+    if (typeof Keyboard?.addListener !== 'function') return undefined;
+    const onShow = () => setKeyboardVisible(true);
+    const onHide = () => setKeyboardVisible(false);
+    const subs = [
+      Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', onShow),
+      Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', onHide),
+    ];
+    return () => subs.forEach((sub) => sub?.remove?.());
   }, []);
 
   const closeAuthModal = () => {
@@ -86,13 +101,47 @@ export default function LoginScreen({ navigation }) {
     }
   };
 
+  const scrollToForm = () => {
+    if (scrollViewRef.current && typeof scrollViewRef.current.scrollTo === 'function') {
+      scrollViewRef.current.scrollTo({
+        y: Math.max(0, formCardY - SPACING.sm),
+        animated: true,
+      });
+    }
+  };
+
+  const renderSubmitButton = () => (
+    <TouchableOpacity
+      testID="login-submit-button"
+      style={[styles.loginBtn, loading && styles.loginBtnDisabled]}
+      onPress={handleLogin}
+      disabled={loading}
+      activeOpacity={0.88}
+    >
+      {loading ? (
+        <ActivityIndicator color={COLORS.white} />
+      ) : (
+        <View style={[styles.loginBtnContent, isRTL && styles.rowRTL]}>
+          <Text style={styles.loginBtnText}>{t('signIn')}</Text>
+          <Ionicons
+            name={isRTL ? 'arrow-back' : 'arrow-forward'}
+            size={18}
+            color={COLORS.white}
+          />
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior="padding"
     >
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        ref={scrollViewRef}
+        style={styles.scrollView}
+        contentContainerStyle={[styles.scroll, keyboardVisible && styles.scrollKeyboardOpen]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -150,7 +199,10 @@ export default function LoginScreen({ navigation }) {
           </View>
 
           {/* Form Card */}
-          <View style={styles.formCard}>
+          <View
+            style={styles.formCard}
+            onLayout={({ nativeEvent }) => setFormCardY(nativeEvent.layout.y)}
+          >
             <Text style={[styles.formHeader, isRTL && styles.textRTL]}>
               {t('formTitleLogin')}
             </Text>
@@ -180,9 +232,13 @@ export default function LoginScreen({ navigation }) {
                   placeholderTextColor={COLORS.textLight}
                   value={email}
                   onChangeText={(v) => { setEmail(v); setLoginError(''); }}
+                  onFocus={scrollToForm}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  returnKeyType="next"
+                  blurOnSubmit={false}
+                  onSubmitEditing={() => passwordInputRef.current?.focus?.()}
                   textAlign={isRTL ? 'right' : 'left'}
                 />
               </View>
@@ -210,13 +266,17 @@ export default function LoginScreen({ navigation }) {
                   color={errors.password ? COLORS.error : COLORS.primary}
                 />
                 <TextInput
+                  ref={passwordInputRef}
                   testID="login-password-input"
                   style={[styles.input, isRTL && styles.inputRTL]}
                   placeholder={t('passwordPlaceholder')}
                   placeholderTextColor={COLORS.textLight}
                   value={password}
                   onChangeText={(v) => { setPassword(v); setLoginError(''); }}
+                  onFocus={scrollToForm}
                   secureTextEntry={!showPassword}
+                  returnKeyType="go"
+                  onSubmitEditing={handleLogin}
                   textAlign={isRTL ? 'right' : 'left'}
                 />
                 <TouchableOpacity
@@ -243,27 +303,8 @@ export default function LoginScreen({ navigation }) {
               </View>
             ) : null}
 
-            {/* Sign In Button */}
-            <TouchableOpacity
-              testID="login-submit-button"
-              style={[styles.loginBtn, loading && styles.loginBtnDisabled]}
-              onPress={handleLogin}
-              disabled={loading}
-              activeOpacity={0.88}
-            >
-              {loading ? (
-                <ActivityIndicator color={COLORS.white} />
-              ) : (
-                <View style={[styles.loginBtnContent, isRTL && styles.rowRTL]}>
-                  <Text style={styles.loginBtnText}>{t('signIn')}</Text>
-                  <Ionicons
-                    name={isRTL ? 'arrow-back' : 'arrow-forward'}
-                    size={18}
-                    color={COLORS.white}
-                  />
-                </View>
-              )}
-            </TouchableOpacity>
+            {/* Inline Sign In Button (moves above keyboard when keyboard opens) */}
+            {!keyboardVisible && renderSubmitButton()}
 
             {/* Sign Up Link */}
             <View style={[styles.bottomLink, isRTL && styles.rowRTL]}>
@@ -326,6 +367,12 @@ export default function LoginScreen({ navigation }) {
           </View>
         </Animated.View>
       </ScrollView>
+
+      {keyboardVisible && (
+        <View testID="login-sticky-action-bar" style={styles.stickyActionBar}>
+          {renderSubmitButton()}
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -335,11 +382,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+  scrollView: {
+    flex: 1,
+  },
   scroll: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.xl,
+  },
+  scrollKeyboardOpen: {
+    justifyContent: 'flex-start',
+    paddingVertical: SPACING.md,
+  },
+  stickyActionBar: {
+    backgroundColor: COLORS.surface,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderLight,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    ...SHADOWS.card,
   },
   content: {},
   topBar: {

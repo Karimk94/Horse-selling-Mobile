@@ -25,17 +25,74 @@ import { useToast } from '../components/ToastProvider';
 import {
   adminGetPendingEquipment,
   adminGetRejectedEquipment,
+  adminGetAllEquipment,
+  adminGetDeletedEquipment,
   adminApproveEquipment,
   adminRejectEquipment,
+  markEquipmentSold,
+  reopenEquipmentListing,
+  restoreEquipmentListing,
+  deleteEquipment,
   adminGetPendingRiderGear,
   adminGetRejectedRiderGear,
+  adminGetAllRiderGear,
+  adminGetDeletedRiderGear,
   adminApproveRiderGear,
   adminRejectRiderGear,
+  markRiderGearSold,
+  reopenRiderGearListing,
+  restoreRiderGearListing,
+  deleteRiderGear,
   adminGetPendingServices,
   adminGetRejectedServices,
+  adminGetAllServices,
+  adminGetDeletedServices,
   adminApproveService,
   adminRejectService,
+  markServiceSold,
+  reopenServiceListing,
+  restoreServiceListing,
+  deleteService,
 } from '../services/api';
+
+const VERTICAL_APIS = {
+  equipment: {
+    pending: adminGetPendingEquipment,
+    rejected: adminGetRejectedEquipment,
+    listAll: adminGetAllEquipment,
+    deleted: adminGetDeletedEquipment,
+    approve: adminApproveEquipment,
+    reject: adminRejectEquipment,
+    markSold: markEquipmentSold,
+    reopen: reopenEquipmentListing,
+    restore: restoreEquipmentListing,
+    remove: deleteEquipment,
+  },
+  rider_gear: {
+    pending: adminGetPendingRiderGear,
+    rejected: adminGetRejectedRiderGear,
+    listAll: adminGetAllRiderGear,
+    deleted: adminGetDeletedRiderGear,
+    approve: adminApproveRiderGear,
+    reject: adminRejectRiderGear,
+    markSold: markRiderGearSold,
+    reopen: reopenRiderGearListing,
+    restore: restoreRiderGearListing,
+    remove: deleteRiderGear,
+  },
+  services: {
+    pending: adminGetPendingServices,
+    rejected: adminGetRejectedServices,
+    listAll: adminGetAllServices,
+    deleted: adminGetDeletedServices,
+    approve: adminApproveService,
+    reject: adminRejectService,
+    markSold: markServiceSold,
+    reopen: reopenServiceListing,
+    restore: restoreServiceListing,
+    remove: deleteService,
+  },
+};
 
 const QUICK_REASONS = [
   { key: 'incomplete', en: 'Incomplete description or details', ar: 'وصف وتفاصيل غير مكتملة' },
@@ -101,23 +158,16 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
   const fetchItems = useCallback(async () => {
     setLoading(true);
     try {
+      const apiGroup = VERTICAL_APIS[activeTab] || VERTICAL_APIS.equipment;
       let res;
       if (statusFilter === 'rejected') {
-        if (activeTab === 'equipment') {
-          res = await adminGetRejectedEquipment();
-        } else if (activeTab === 'rider_gear') {
-          res = await adminGetRejectedRiderGear();
-        } else {
-          res = await adminGetRejectedServices();
-        }
+        res = await apiGroup.rejected();
+      } else if (statusFilter === 'approved' || statusFilter === 'sold') {
+        res = await apiGroup.listAll(0, 50, statusFilter);
+      } else if (statusFilter === 'deleted') {
+        res = await apiGroup.deleted(0, 50);
       } else {
-        if (activeTab === 'equipment') {
-          res = await adminGetPendingEquipment();
-        } else if (activeTab === 'rider_gear') {
-          res = await adminGetPendingRiderGear();
-        } else {
-          res = await adminGetPendingServices();
-        }
+        res = await apiGroup.pending();
       }
       setItems(res.data?.items || []);
     } catch (error) {
@@ -224,10 +274,90 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
     }
   };
 
+  const runLifecycleMutation = async (actionFn, successMsg, failMsg) => {
+    setSubmittingAction(true);
+    try {
+      await actionFn();
+      toast?.show
+        ? toast.show(successMsg, { type: 'success' })
+        : Alert.alert(t('success') || 'Success', successMsg);
+      fetchItems();
+      fetchCounts();
+    } catch (err) {
+      toast?.show
+        ? toast.show(failMsg, { type: 'error' })
+        : Alert.alert(t('error') || 'Error', failMsg);
+    } finally {
+      setSubmittingAction(false);
+    }
+  };
+
+  const handleMarkSold = (item) => {
+    const apiGroup = VERTICAL_APIS[activeTab] || VERTICAL_APIS.equipment;
+    Alert.alert(
+      t('markSold') || 'Mark as Sold',
+      t('markSoldConfirm') || `Mark "${item.title}" as sold?`,
+      [
+        { text: t('cancel') || 'Cancel', style: 'cancel' },
+        {
+          text: t('markSold') || 'Mark as Sold',
+          onPress: () =>
+            runLifecycleMutation(
+              () => apiGroup.markSold(item.id),
+              t('listingMarkedSold') || (isArabic ? 'تم تحديد الإعلان كمباع.' : 'Listing marked as sold.'),
+              t('markSoldFailed') || (isArabic ? 'تعذر تحديد الإعلان كمباع.' : 'Failed to mark listing as sold.')
+            ),
+        },
+      ]
+    );
+  };
+
+  const handleReopen = (item) => {
+    const apiGroup = VERTICAL_APIS[activeTab] || VERTICAL_APIS.equipment;
+    runLifecycleMutation(
+      () => apiGroup.reopen(item.id),
+      t('listingReopened') || (isArabic ? 'تمت إعادة فتح الإعلان بنجاح.' : 'Listing reopened successfully.'),
+      t('listingReopenFailed') || (isArabic ? 'فشل إعادة فتح الإعلان.' : 'Failed to reopen listing.')
+    );
+  };
+
+  const handleRestore = (item) => {
+    const apiGroup = VERTICAL_APIS[activeTab] || VERTICAL_APIS.equipment;
+    runLifecycleMutation(
+      () => apiGroup.restore(item.id),
+      t('listingRestored') || (isArabic ? 'تمت استعادة الإعلان بنجاح.' : 'Listing restored successfully.'),
+      t('listingRestoreFailed') || (isArabic ? 'فشل استعادة الإعلان.' : 'Failed to restore listing.')
+    );
+  };
+
+  const handleDelete = (item) => {
+    const apiGroup = VERTICAL_APIS[activeTab] || VERTICAL_APIS.equipment;
+    Alert.alert(
+      t('deleteListing') || 'Delete Listing',
+      t('deleteListingConfirm') || `Delete "${item.title}"?`,
+      [
+        { text: t('cancel') || 'Cancel', style: 'cancel' },
+        {
+          text: t('deleteListing') || 'Delete Listing',
+          style: 'destructive',
+          onPress: () =>
+            runLifecycleMutation(
+              () => apiGroup.remove(item.id),
+              t('listingDeleted') || (isArabic ? 'تم حذف الإعلان بنجاح.' : 'Listing deleted successfully.'),
+              t('listingDeleteFailed') || (isArabic ? 'فشل حذف الإعلان.' : 'Failed to delete listing.')
+            ),
+        },
+      ]
+    );
+  };
+
   const renderPendingCard = ({ item }) => {
     const mainImage = item.images?.[0]?.image_url;
     const categoryName = isArabic ? item.category?.name_ar : item.category?.name_en;
     const isRejected = item.status === 'rejected';
+    const isSold = item.status === 'sold';
+    const isApproved = item.status === 'approved';
+    const isDeleted = Boolean(item.deleted_at);
 
     return (
       <View style={styles.card}>
@@ -253,7 +383,28 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
 
           {/* Status Badge */}
           <View style={[styles.statusBadge, isRTL ? styles.badgeLeft : styles.badgeRight]}>
-            {isRejected ? (
+            {isDeleted ? (
+              <View style={[styles.badgePill, styles.badgePillRejected]}>
+                <Ionicons name="trash" size={12} color={COLORS.error} />
+                <Text style={styles.rejectedBadgeText}>
+                  {t('listingDeletedBadge') || (isArabic ? 'محذوف' : 'Deleted')}
+                </Text>
+              </View>
+            ) : isSold ? (
+              <View style={[styles.badgePill, styles.badgePillSold]}>
+                <Ionicons name="checkmark-done-circle" size={12} color="#3E4B5B" />
+                <Text style={styles.soldBadgeText}>
+                  {t('sold') || (isArabic ? 'مباع' : 'Sold')}
+                </Text>
+              </View>
+            ) : isApproved ? (
+              <View style={[styles.badgePill, styles.badgePillApproved]}>
+                <Ionicons name="checkmark-circle" size={12} color={COLORS.success} />
+                <Text style={styles.approvedBadgeText}>
+                  {isArabic ? 'مقبول' : 'Approved'}
+                </Text>
+              </View>
+            ) : isRejected ? (
               <View style={[styles.badgePill, styles.badgePillRejected]}>
                 <Ionicons name="close-circle" size={12} color={COLORS.error} />
                 <Text style={styles.rejectedBadgeText}>
@@ -317,34 +468,96 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
 
           {/* Action Buttons */}
           <View style={[styles.actionRow, isRTL && styles.rowRTL]}>
-            <TouchableOpacity
-              testID={`admin-approve-button-${item.id}`}
-              style={[styles.actionBtn, styles.approveBtn]}
-              disabled={submittingAction}
-              onPress={() => handleApprove(item)}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="checkmark-circle" size={17} color={COLORS.white} />
-              <Text style={styles.actionBtnText}>
-                {isRejected
-                  ? isArabic ? 'إلغاء الرفض وقبول' : 'Approve Listing'
-                  : isArabic ? 'قبول ونشر' : 'Approve'}
-              </Text>
-            </TouchableOpacity>
-
-            {!isRejected && (
+            {isDeleted ? (
               <TouchableOpacity
-                testID={`admin-reject-button-${item.id}`}
-                style={[styles.actionBtn, styles.rejectBtn]}
+                testID={`admin-restore-button-${item.id}`}
+                style={[styles.actionBtn, styles.approveBtn]}
                 disabled={submittingAction}
-                onPress={() => handleOpenRejectModal(item)}
+                onPress={() => handleRestore(item)}
                 activeOpacity={0.85}
               >
-                <Ionicons name="close-circle" size={17} color={COLORS.white} />
+                <Ionicons name="return-up-back" size={17} color={COLORS.white} />
                 <Text style={styles.actionBtnText}>
-                  {isArabic ? 'رفض وملاحظات' : 'Reject'}
+                  {t('restoreListing') || (isArabic ? 'استعادة الإعلان' : 'Restore')}
                 </Text>
               </TouchableOpacity>
+            ) : (
+              <>
+                {isApproved && (
+                  <TouchableOpacity
+                    testID={`admin-mark-sold-button-${item.id}`}
+                    style={[styles.actionBtn, styles.soldBtn]}
+                    disabled={submittingAction}
+                    onPress={() => handleMarkSold(item)}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons name="checkmark-done-circle" size={17} color={COLORS.white} />
+                    <Text style={styles.actionBtnText}>
+                      {t('markSold') || (isArabic ? 'تحديد كمباع' : 'Mark Sold')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                {isSold && (
+                  <TouchableOpacity
+                    testID={`admin-reopen-button-${item.id}`}
+                    style={[styles.actionBtn, styles.approveBtn]}
+                    disabled={submittingAction}
+                    onPress={() => handleReopen(item)}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons name="refresh-circle" size={17} color={COLORS.white} />
+                    <Text style={styles.actionBtnText}>
+                      {t('reopenListing') || (isArabic ? 'إعادة فتح' : 'Reopen')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                {!isApproved && !isSold && (
+                  <TouchableOpacity
+                    testID={`admin-approve-button-${item.id}`}
+                    style={[styles.actionBtn, styles.approveBtn]}
+                    disabled={submittingAction}
+                    onPress={() => handleApprove(item)}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons name="checkmark-circle" size={17} color={COLORS.white} />
+                    <Text style={styles.actionBtnText}>
+                      {isRejected
+                        ? isArabic ? 'إلغاء الرفض وقبول' : 'Approve Listing'
+                        : isArabic ? 'قبول ونشر' : 'Approve'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                {!isRejected && !isApproved && !isSold && (
+                  <TouchableOpacity
+                    testID={`admin-reject-button-${item.id}`}
+                    style={[styles.actionBtn, styles.rejectBtn]}
+                    disabled={submittingAction}
+                    onPress={() => handleOpenRejectModal(item)}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons name="close-circle" size={17} color={COLORS.white} />
+                    <Text style={styles.actionBtnText}>
+                      {isArabic ? 'رفض وملاحظات' : 'Reject'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                <TouchableOpacity
+                  testID={`admin-delete-button-${item.id}`}
+                  style={[styles.actionBtn, styles.rejectBtn]}
+                  disabled={submittingAction}
+                  onPress={() => handleDelete(item)}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="trash-outline" size={17} color={COLORS.white} />
+                  <Text style={styles.actionBtnText}>
+                    {t('deleteListing') || (isArabic ? 'حذف' : 'Delete')}
+                  </Text>
+                </TouchableOpacity>
+              </>
             )}
           </View>
         </View>
@@ -472,6 +685,56 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
         </TouchableOpacity>
 
         <TouchableOpacity
+          testID="filter-approved"
+          style={[
+            styles.statusFilterBtn,
+            statusFilter === 'approved' && styles.statusFilterBtnActive,
+            isRTL && styles.rowRTL,
+          ]}
+          onPress={() => setStatusFilter('approved')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={14}
+            color={statusFilter === 'approved' ? COLORS.primary : COLORS.textLight}
+          />
+          <Text
+            style={[
+              styles.statusFilterText,
+              statusFilter === 'approved' && styles.statusFilterTextActive,
+            ]}
+          >
+            {isArabic ? 'المقبولة' : 'Approved'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          testID="filter-sold"
+          style={[
+            styles.statusFilterBtn,
+            statusFilter === 'sold' && styles.statusFilterBtnActive,
+            isRTL && styles.rowRTL,
+          ]}
+          onPress={() => setStatusFilter('sold')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="checkmark-done-circle-outline"
+            size={14}
+            color={statusFilter === 'sold' ? COLORS.primary : COLORS.textLight}
+          />
+          <Text
+            style={[
+              styles.statusFilterText,
+              statusFilter === 'sold' && styles.statusFilterTextActive,
+            ]}
+          >
+            {t('sold') || (isArabic ? 'المباعة' : 'Sold')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
           testID="filter-rejected"
           style={[
             styles.statusFilterBtn,
@@ -494,6 +757,31 @@ export default function AdminModerationDashboardScreen({ navigation, route }) {
           >
             {isArabic ? 'المرفوضة' : 'Rejected'}
             {rejectedCounts[activeTab] > 0 ? ` (${rejectedCounts[activeTab]})` : ''}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          testID="filter-deleted"
+          style={[
+            styles.statusFilterBtn,
+            statusFilter === 'deleted' && styles.statusFilterBtnActiveRejected,
+            isRTL && styles.rowRTL,
+          ]}
+          onPress={() => setStatusFilter('deleted')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="trash-outline"
+            size={14}
+            color={statusFilter === 'deleted' ? COLORS.error : COLORS.textLight}
+          />
+          <Text
+            style={[
+              styles.statusFilterText,
+              statusFilter === 'deleted' && styles.statusFilterTextActiveRejected,
+            ]}
+          >
+            {t('listingDeletedBadge') || (isArabic ? 'المحذوفة' : 'Deleted')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -731,7 +1019,8 @@ const styles = StyleSheet.create({
   },
   statusFilterRow: {
     flexDirection: 'row',
-    gap: SPACING.xs + 2,
+    flexWrap: 'wrap',
+    gap: 6,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs + 2,
     backgroundColor: COLORS.background,
@@ -739,11 +1028,11 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.borderLight,
   },
   statusFilterBtn: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    paddingHorizontal: SPACING.sm + 2,
     paddingVertical: SPACING.xs + 2,
     borderRadius: RADIUS.full,
     backgroundColor: COLORS.surface,
@@ -850,6 +1139,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.error + '60',
   },
+  badgePillApproved: {
+    borderWidth: 1,
+    borderColor: COLORS.success + '60',
+  },
+  badgePillSold: {
+    borderWidth: 1,
+    borderColor: '#3E4B5B60',
+  },
+  approvedBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.success,
+  },
+  soldBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#3E4B5B',
+  },
   pendingBadgeText: {
     fontSize: 11,
     fontWeight: '700',
@@ -940,6 +1247,9 @@ const styles = StyleSheet.create({
   },
   rejectBtn: {
     backgroundColor: COLORS.error,
+  },
+  soldBtn: {
+    backgroundColor: '#3E4B5B',
   },
   actionBtnText: {
     ...FONTS.button,

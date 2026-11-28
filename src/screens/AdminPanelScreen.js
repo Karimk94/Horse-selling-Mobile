@@ -220,6 +220,8 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
     const actionLabelMap = {
       approve: t('approve'),
       reject: t('reject'),
+      mark_sold: t('markSold'),
+      reopen: t('reopenListing'),
       delete: t('deleteListing'),
       restore: t('restoreListing'),
     };
@@ -456,6 +458,53 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
     } catch (err) {
       toast.show(extractApiErrorMessage(err, t('listingRestoreFailed')), { type: 'error' });
     }
+  };
+
+  const handleMarkSoldListing = (horse) => {
+    Alert.alert(t('markSold'), t('markSoldConfirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('markSold'),
+        onPress: async () => {
+          try {
+            await apiService.markHorseSold(horse.id);
+            await refreshAdminData({ force: true });
+            toast?.show?.(t('horseMarkedSold') || t('listingMarkedSold'), { type: 'success' });
+          } catch (err) {
+            toast?.show?.(extractApiErrorMessage(err, t('markSoldFailed')), { type: 'error' });
+          }
+        },
+      },
+    ]);
+  };
+
+  const handleReopenListing = async (horseId) => {
+    try {
+      await apiService.reopenHorseListing(horseId);
+      await refreshAdminData({ force: true });
+      toast?.show?.(t('listingReopened'), { type: 'success' });
+    } catch (err) {
+      toast?.show?.(extractApiErrorMessage(err, t('listingReopenFailed')), { type: 'error' });
+    }
+  };
+
+  const handleDeleteListing = (horse) => {
+    Alert.alert(t('deleteListing'), t('deleteListingConfirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('deleteListing'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await apiService.deleteHorse(horse.id);
+            await refreshAdminData({ force: true });
+            toast?.show?.(t('listingDeleted'), { type: 'success' });
+          } catch (err) {
+            toast?.show?.(extractApiErrorMessage(err, t('listingDeleteFailed')), { type: 'error' });
+          }
+        },
+      },
+    ]);
   };
 
   const handlePurgeExpiredDeleted = () => {
@@ -942,6 +991,14 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
                         <Ionicons name="close-circle-outline" size={18} color={COLORS.white} />
                         <Text style={styles.rejectText}>{t('reject')}</Text>
                       </TouchableOpacity>
+                      <TouchableOpacity
+                        testID={`admin-pending-delete-btn-${horse.id}`}
+                        style={styles.rejectBtn}
+                        onPress={() => handleDeleteListing(horse)}
+                      >
+                        <Ionicons name="trash-outline" size={18} color={COLORS.white} />
+                        <Text style={styles.rejectText}>{t('deleteListing')}</Text>
+                      </TouchableOpacity>
                     </View>
                     {renderReviewMeta(horse.id)}
                   </View>
@@ -978,6 +1035,38 @@ export default function AdminPanelScreen({ navigation, initialTab = 'pending' })
                     >
                       <Text style={styles.secondaryActionText}>{t('viewDetails')}</Text>
                     </TouchableOpacity>
+                  </View>
+                  <View style={[styles.actionRow, isRTL && styles.rowRTL]}>
+                    {horse.status === 'approved' && (
+                      <TouchableOpacity
+                        testID={`admin-listing-mark-sold-btn-${horse.id}`}
+                        style={styles.soldActionBtn}
+                        onPress={() => handleMarkSoldListing(horse)}
+                      >
+                        <Ionicons name="checkmark-done-circle-outline" size={18} color={COLORS.white} />
+                        <Text style={styles.approveText}>{t('markSold')}</Text>
+                      </TouchableOpacity>
+                    )}
+                    {horse.status === 'sold' && (
+                      <TouchableOpacity
+                        testID={`admin-listing-reopen-btn-${horse.id}`}
+                        style={styles.reopenActionBtn}
+                        onPress={() => handleReopenListing(horse.id)}
+                      >
+                        <Ionicons name="refresh-circle-outline" size={18} color={COLORS.white} />
+                        <Text style={styles.approveText}>{t('reopenListing')}</Text>
+                      </TouchableOpacity>
+                    )}
+                    {!horse.deleted_at && (
+                      <TouchableOpacity
+                        testID={`admin-listing-delete-btn-${horse.id}`}
+                        style={styles.rejectBtn}
+                        onPress={() => handleDeleteListing(horse)}
+                      >
+                        <Ionicons name="trash-outline" size={18} color={COLORS.white} />
+                        <Text style={styles.rejectText}>{t('deleteListing')}</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                   {renderReviewMeta(horse.id)}
                 </View>
@@ -1869,6 +1958,26 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
     paddingVertical: SPACING.sm,
     backgroundColor: COLORS.success,
+  },
+  soldActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.sm,
+    backgroundColor: '#3E4B5B',
+  },
+  reopenActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.sm,
+    backgroundColor: COLORS.primary,
   },
   approveBtnDisabled: {
     opacity: 0.55,

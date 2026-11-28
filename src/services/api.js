@@ -257,6 +257,13 @@ export const updateHorse = (id, data) => api.put(`/api/v1/horses/${id}`, data);
 
 export const deleteHorse = (id) => api.delete(`/api/v1/horses/${id}`);
 
+export const markHorseSold = (id, config = {}) =>
+  api.post(
+    `/api/v1/horses/${id}/mark-sold`,
+    {},
+    withIdempotency(config, `mark-horse-sold:${id}`)
+  );
+
 export const reopenHorseListing = (id, config = {}) =>
   api.post(
     `/api/v1/horses/${id}/reopen`,
@@ -607,6 +614,21 @@ export const updateEquipment = (id, data) =>
 export const deleteEquipment = (id) =>
   api.delete(`/api/v1/equipment/${id}`);
 
+export const markEquipmentSold = (id) =>
+  api.post(`/api/v1/equipment/${id}/mark-sold`, {});
+
+export const reopenEquipmentListing = (id) =>
+  api.post(`/api/v1/equipment/${id}/reopen`, {});
+
+export const restoreEquipmentListing = (id) =>
+  api.post(`/api/v1/equipment/${id}/restore`, {});
+
+export const adminGetAllEquipment = (skip = 0, limit = 20, status = null) =>
+  api.get('/api/v1/admin/equipment', { params: { skip, limit, ...(status ? { status } : {}) } });
+
+export const adminGetDeletedEquipment = (skip = 0, limit = 20) =>
+  api.get('/api/v1/admin/equipment/deleted', { params: { skip, limit } });
+
 export const adminGetPendingEquipment = (skip = 0, limit = 20) =>
   api.get('/api/v1/admin/equipment/pending', { params: { skip, limit } });
 
@@ -634,6 +656,21 @@ export const updateRiderGear = (id, data) =>
 
 export const deleteRiderGear = (id) =>
   api.delete(`/api/v1/rider-gear/${id}`);
+
+export const markRiderGearSold = (id) =>
+  api.post(`/api/v1/rider-gear/${id}/mark-sold`, {});
+
+export const reopenRiderGearListing = (id) =>
+  api.post(`/api/v1/rider-gear/${id}/reopen`, {});
+
+export const restoreRiderGearListing = (id) =>
+  api.post(`/api/v1/rider-gear/${id}/restore`, {});
+
+export const adminGetAllRiderGear = (skip = 0, limit = 20, status = null) =>
+  api.get('/api/v1/admin/rider-gear', { params: { skip, limit, ...(status ? { status } : {}) } });
+
+export const adminGetDeletedRiderGear = (skip = 0, limit = 20) =>
+  api.get('/api/v1/admin/rider-gear/deleted', { params: { skip, limit } });
 
 export const adminGetPendingRiderGear = (skip = 0, limit = 20) =>
   api.get('/api/v1/admin/rider-gear/pending', { params: { skip, limit } });
@@ -663,6 +700,21 @@ export const updateService = (id, data) =>
 
 export const deleteService = (id) =>
   api.delete(`/api/v1/services/${id}`);
+
+export const markServiceSold = (id) =>
+  api.post(`/api/v1/services/${id}/mark-sold`, {});
+
+export const reopenServiceListing = (id) =>
+  api.post(`/api/v1/services/${id}/reopen`, {});
+
+export const restoreServiceListing = (id) =>
+  api.post(`/api/v1/services/${id}/restore`, {});
+
+export const adminGetAllServices = (skip = 0, limit = 20, status = null) =>
+  api.get('/api/v1/admin/services', { params: { skip, limit, ...(status ? { status } : {}) } });
+
+export const adminGetDeletedServices = (skip = 0, limit = 20) =>
+  api.get('/api/v1/admin/services/deleted', { params: { skip, limit } });
 
 export const sendServiceInquiry = (serviceId, data) =>
   api.post(`/api/v1/services/${serviceId}/inquiries`, data);

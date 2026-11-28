@@ -6,6 +6,10 @@ import * as apiService from '../../services/api';
 
 jest.mock('../../services/api', () => ({
   updateHorse: jest.fn(),
+  markHorseSold: jest.fn(),
+  reopenHorseListing: jest.fn(),
+  restoreHorseListing: jest.fn(),
+  deleteHorse: jest.fn(),
 }));
 
 const mockToastShow = jest.fn();
@@ -231,5 +235,38 @@ describe('AdminEditHorseScreen', () => {
     // Equine pedigree integrity shield card is rendered, consultation button removed
     expect(getByTestId('admin-horse-integrity-shield')).toBeTruthy();
     expect(queryByTestId('admin-horse-registrar-consult-btn')).toBeNull();
+  });
+
+  it('allows admin to mark an approved horse as sold or delete it', async () => {
+    const goBack = jest.fn();
+    apiService.markHorseSold.mockResolvedValue({
+      data: { ...mockHorse, status: 'sold' },
+    });
+    apiService.deleteHorse.mockResolvedValue({});
+
+    const { getByTestId } = render(
+      <AdminEditHorseScreen
+        navigation={{ goBack }}
+        route={{ params: { horse: { ...mockHorse, status: 'approved' } } }}
+      />
+    );
+
+    fireEvent.press(getByTestId('admin-horse-lifecycle-mark-sold-btn'));
+    const { act } = require('@testing-library/react-native');
+    await act(async () => {
+      await Alert.alert.mock.calls[0][2][1].onPress();
+    });
+
+    await waitFor(() => {
+      expect(apiService.markHorseSold).toHaveBeenCalledWith('horse-789');
+      expect(getByTestId('admin-horse-lifecycle-reopen-btn')).toBeTruthy();
+    });
+
+    fireEvent.press(getByTestId('admin-horse-lifecycle-delete-btn'));
+
+    await waitFor(() => {
+      expect(apiService.deleteHorse).toHaveBeenCalledWith('horse-789');
+      expect(goBack).toHaveBeenCalledTimes(1);
+    });
   });
 });

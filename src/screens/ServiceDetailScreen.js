@@ -19,10 +19,21 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { getServiceDetail, sendServiceInquiry } from '../services/api';
+import {
+  getServiceDetail,
+  sendServiceInquiry,
+  markServiceSold,
+  reopenServiceListing,
+  restoreServiceListing,
+  deleteService,
+} from '../services/api';
+import { useOptionalAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useToast } from '../components/ToastProvider';
+import useListingLifecycleActions from '../hooks/useListingLifecycleActions';
 import DetailActionBar from '../components/DetailActionBar';
 import SellerInfoCard from '../components/SellerInfoCard';
+import ListingOwnerActions from '../components/ListingOwnerActions';
 import BrandMark from '../components/BrandMark';
 import { COLORS, SPACING, RADIUS, FONTS, SHADOWS } from '../config/theme';
 import { toTelephoneNumber } from '../utils/phoneNumbers';
@@ -46,7 +57,35 @@ export default function ServiceDetailScreen({ route, navigation }) {
   const [submittingInquiry, setSubmittingInquiry] = useState(false);
 
   const { language: currentLanguage, t, isRTL } = useLanguage();
+  const auth = useOptionalAuth();
+  const user = auth?.user;
+  const toast = useToast();
   const isArabic = currentLanguage === 'ar';
+
+  const {
+    isSold,
+    isDeleted,
+    canManageListing,
+    loadingAction,
+    showUnavailableAlert,
+    handleMarkSold,
+    handleReopen,
+    handleRestore,
+    handleDelete,
+  } = useListingLifecycleActions({
+    item,
+    setItem,
+    user,
+    t,
+    toast,
+    navigation,
+    ownerField: 'provider',
+    ownerIdField: 'provider_id',
+    onMarkSoldRequest: markServiceSold,
+    onReopenRequest: reopenServiceListing,
+    onRestoreRequest: restoreServiceListing,
+    onDeleteRequest: deleteService,
+  });
 
   useEffect(() => {
     async function loadDetail() {
@@ -73,6 +112,10 @@ export default function ServiceDetailScreen({ route, navigation }) {
   };
 
   const handleCallProvider = () => {
+    if (isSold || isDeleted) {
+      showUnavailableAlert();
+      return;
+    }
     const phone = item?.provider?.phone_number || item?.provider?.profile?.phone_number;
     if (phone) {
       Linking.openURL(`tel:${toTelephoneNumber(phone)}`);
@@ -300,6 +343,23 @@ export default function ServiceDetailScreen({ route, navigation }) {
 
           <Text style={[styles.title, isRTL && styles.textRTL]}>{item.title}</Text>
 
+          {(isSold || isDeleted) && (
+            <View style={[styles.statusPillsRow, isRTL && styles.rowRTL]}>
+              {isSold && (
+                <View testID="listing-sold-pill" style={[styles.soldPill, isRTL && styles.rowRTL]}>
+                  <Ionicons name="checkmark-done-circle" size={14} color={COLORS.white} />
+                  <Text style={styles.soldPillText}>{t('sold') || (isArabic ? 'مباع' : 'Sold')}</Text>
+                </View>
+              )}
+              {isDeleted && (
+                <View testID="listing-deleted-pill" style={[styles.soldPill, styles.deletedPill, isRTL && styles.rowRTL]}>
+                  <Ionicons name="trash-outline" size={14} color={COLORS.white} />
+                  <Text style={styles.soldPillText}>{t('listingDeletedBadge') || (isArabic ? 'محذوف' : 'Deleted')}</Text>
+                </View>
+              )}
+            </View>
+          )}
+
           {/* Price & Regional Stabling Header */}
           <View style={[styles.priceHeaderRow, isRTL && styles.rowRTL]}>
             <View>
@@ -463,6 +523,20 @@ export default function ServiceDetailScreen({ route, navigation }) {
           </View>
 
           <SellerInfoCard seller={item.provider} isRTL={isRTL} t={t} />
+
+          <ListingOwnerActions
+            canManage={canManageListing}
+            status={item.status}
+            isDeleted={isDeleted}
+            loadingAction={loadingAction}
+            onMarkSold={handleMarkSold}
+            onReopen={handleReopen}
+            onRestore={handleRestore}
+            onDelete={handleDelete}
+            isRTL={isRTL}
+            t={t}
+            testIDPrefix="listing-owner"
+          />
         </View>
       </ScrollView>
 
@@ -475,13 +549,21 @@ export default function ServiceDetailScreen({ route, navigation }) {
             icon: 'chatbubbles',
             label: isArabic ? 'طلب حجز / استفسار' : 'Inquire / Reserve',
             color: COLORS.primary,
-            onPress: () => setShowInquiryModal(true),
+            inactive: isSold || isDeleted,
+            onPress: () => {
+              if (isSold || isDeleted) {
+                showUnavailableAlert();
+                return;
+              }
+              setShowInquiryModal(true);
+            },
           },
           {
             id: 'call',
             icon: 'call',
             label: t('callOwner') || (isArabic ? 'اتصال بالمالك' : 'Call Owner'),
             color: '#16a34a',
+            inactive: isSold || isDeleted,
             onPress: handleCallProvider,
           },
         ]}
@@ -1202,5 +1284,31 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     color: COLORS.white,
+  },
+  statusPillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.xs,
+    marginBottom: SPACING.sm,
+  },
+  soldPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#3E4B5B',
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.sm + 2,
+    paddingVertical: 4,
+  },
+  deletedPill: {
+    backgroundColor: COLORS.error,
+  },
+  soldPillText: {
+    ...FONTS.caption,
+    color: COLORS.white,
+    fontWeight: '700',
+  },
+  rowRTL: {
+    flexDirection: 'row-reverse',
   },
 });
